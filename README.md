@@ -7,7 +7,7 @@ A reproducible mini Security Operations Center built on Wazuh. SentinelOps cover
 - matching it automatically against threat intelligence feeds,
 - preparing incident response.
 
-Everything runs on a single Windows workstation with VMware.
+Everything runs on a single Windos workstation with VMware.
 
 ![Wazuh](https://img.shields.io/badge/Wazuh-4.14.12-005571)
 ![OpenSearch](https://img.shields.io/badge/OpenSearch-2.19.8-005EB8)
