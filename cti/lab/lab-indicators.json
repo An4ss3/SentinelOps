@@ -1,0 +1,8 @@
+{
+  "description": "SentinelOps LABORATORY indicators. Not threat intelligence: reproducible demo values, written to separate lab-* CDB lists and labeled [LAB indicator] in alerts.",
+  "indicators": [
+    {"type": "ip", "value": "10.10.10.66", "note": "Lab IoC IP: temporary /32 alias on WEB-LNX01 lo used as source of a benign HTTP request"},
+    {"type": "domain", "value": "c2-test.sentinelops.invalid", "note": "Lab IoC domain under the reserved .invalid TLD (RFC 6761), never resolvable"},
+    {"type": "sha256", "value": "96055213607231abb76cbc2bd334392c86b4512e1a71c8317a2bd9e05bdf0be4", "note": "SHA256 of cti/lab/lab-ioc-sample.txt (benign text file)"}
+  ]
+}

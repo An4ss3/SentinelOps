@@ -1,0 +1,15 @@
+<!--
+  SentinelOps sibling decoder for usermod (stock child "usermod-fields", 0350-unix_decoders.xml).
+  For additions to a PRIVILEGED group only, the member account is also written to srcuser, so rule 100102 can
+  correlate it with a later sudo execution whose invoker is srcuser (stock sudo decoder) using <same_srcuser/>.
+  Stock fields (dstuser, group) are unchanged. Other groups: srcuser stays empty.
+  Rationale (tested): same_field does not compare static fields, and a sudo sibling decoder cannot be attached
+  reliably because the stock ruleset defines two top-level "sudo" decoders.
+
+  Oct 20 10:00:00 web-lnx01 usermod[1457]: add 'p3adm' to group 'sudo'
+-->
+<decoder name="usermod-fields">
+  <parent>usermod</parent>
+  <regex type="pcre2">add '([^']+)' to (?:shadow )?group '(?:sudo|admin|wheel|adm|root)'</regex>
+  <order>srcuser</order>
+</decoder>

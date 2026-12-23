@@ -1,0 +1,17 @@
+instance-id: web-lnx01-v1
+local-hostname: web-lnx01
+network:
+  version: 2
+  ethernets:
+    lab:
+      match:
+        macaddress: "00:50:56:10:10:20"
+      addresses: [10.10.10.20/24]
+    egress:
+      optional: true   # disconnected after provisioning; avoids a 2 min wait-online delay
+      match:
+        macaddress: "00:50:56:10:80:20"
+      addresses: [192.168.80.20/24]
+      routes:
+        - to: default
+          via: 192.168.80.2

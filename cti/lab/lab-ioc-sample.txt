@@ -1,0 +1,1 @@
+SentinelOps LAB IoC sample. Benign text file used only to demonstrate SHA256 hash matching.

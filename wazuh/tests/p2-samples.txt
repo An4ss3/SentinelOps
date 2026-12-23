@@ -1,0 +1,5 @@
+# expected_rule_id|raw log line   (run by wazuh/deploy.sh through wazuh-logtest)
+100020|Dec 22 10:00:00 web-lnx01 dnsmasq[812]: query[A] example.com from 127.0.0.1
+100030|10.10.10.1 - - [22/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 36 "-" "curl/8.5.0"
+5715|Dec 22 10:00:00 web-lnx01 sshd[1234]: Accepted publickey for sentinel from 10.10.10.1 port 50000 ssh2: ED25519 SHA256:abc
+5760|Dec 22 10:00:00 web-lnx01 sshd[1234]: Failed password for sentinel from 10.10.10.1 port 50000 ssh2

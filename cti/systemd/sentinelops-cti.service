@@ -1,0 +1,14 @@
+[Unit]
+Description=SentinelOps CTI ingestion (feeds -> Wazuh CDB lists)
+After=network-online.target wazuh-manager.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/sentinelops/cti/sentinelops_cti.py --config /opt/sentinelops/cti/config/cti.json
+TimeoutStartSec=900
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full

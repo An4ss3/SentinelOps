@@ -1,0 +1,25 @@
+#cloud-config
+# Minimal first-boot seed. Everything else is done by infra/web-lnx01/provision.sh (idempotent).
+hostname: web-lnx01
+fqdn: web-lnx01.lab.local
+manage_etc_hosts: true
+timezone: UTC
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: sentinel
+    gecos: SentinelOps admin
+    shell: /bin/bash
+    groups: [adm, sudo]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - __SSH_PUBKEY__
+write_files:
+  - path: /etc/hosts.d-sentinelops
+    content: |
+      10.10.10.10 soc-wazuh soc-wazuh.lab.local
+      10.10.10.20 web-lnx01 web-lnx01.lab.local
+runcmd:
+  - [sh, -c, "grep -q soc-wazuh /etc/cloud/templates/hosts.debian.tmpl || cat /etc/hosts.d-sentinelops >> /etc/cloud/templates/hosts.debian.tmpl"]
+  - [sh, -c, "grep -q soc-wazuh /etc/hosts || cat /etc/hosts.d-sentinelops >> /etc/hosts"]

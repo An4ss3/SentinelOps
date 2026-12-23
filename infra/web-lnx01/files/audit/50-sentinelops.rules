@@ -1,0 +1,44 @@
+## SentinelOps auditd policy (low noise). Keys are matched by wazuh/rules/9100-sentinelops-visibility_rules.xml
+-D
+-b 8192
+-f 1
+--backlog_wait_time 60000
+
+## Noise exclusions
+-a always,exclude -F msgtype=CWD
+-a always,exclude -F msgtype=PROCTITLE
+-a always,exclude -F msgtype=CRYPTO_KEY_USER
+
+## Process execution: interactive users only (auid >= 1000) and the web server account
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k exec_user
+-a always,exit -F arch=b32 -S execve -F auid>=1000 -F auid!=unset -k exec_user
+-a always,exit -F arch=b64 -S execve -F uid=33 -k exec_web
+
+## Privilege escalation: process started as root by a non-root login session through setuid
+-a always,exit -F arch=b64 -S execve -C uid!=euid -F euid=0 -F auid>=1000 -F auid!=unset -k priv_esc
+
+## Network: successful IPv4/IPv6 outbound connects from user sessions and the web server account
+-a always,exit -F arch=b64 -S connect -F a2=16 -F success=1 -F auid>=1000 -F auid!=unset -k net_connect
+-a always,exit -F arch=b64 -S connect -F a2=28 -F success=1 -F auid>=1000 -F auid!=unset -k net_connect
+-a always,exit -F arch=b64 -S connect -F a2=16 -F success=1 -F uid=33 -k net_web
+
+## Identity and privileges
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+
+## System configuration
+-w /etc/ssh/sshd_config -p wa -k sshd_config
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd_config
+-w /etc/crontab -p wa -k cron
+-w /etc/cron.d/ -p wa -k cron
+-w /var/spool/cron/ -p wa -k cron
+-w /etc/systemd/system/ -p wa -k systemd_unit
+-w /etc/hosts -p wa -k net_config
+-w /etc/netplan/ -p wa -k net_config
+-w /etc/audit/ -p wa -k audit_config
+-w /etc/localtime -p wa -k time_change
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k kernel_module

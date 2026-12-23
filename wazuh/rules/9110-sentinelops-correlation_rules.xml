@@ -1,0 +1,93 @@
+<!--
+  SentinelOps custom correlation rules (IDs 100100-100104). Design notes, thresholds and false positives:
+  docs/DETECTIONS.md. Tests: wazuh/tests/correlation-cases.json (wazuh/tests/run_logtest.py).
+  None of these duplicates a stock rule: stock 40112 needs a prior brute-force alert (>= 8 failures / 120 s),
+  stock 5404 counts sudo failures without a following success, stock 5902/2947 are single events.
+  Wazuh frequency semantics (verified with wazuh-logtest): frequency="N" fires when N-1 earlier events matched
+  if_matched_sid within timeframe, the current event being the N-th. Verified non-functional on 4.14.12 for
+  these chains and therefore not used: if_matched_group, same_field on static fields.
+-->
+<group name="sentinelops,sentinelops_correlation,">
+
+  <!-- R1: >= 5 SSH password failures (any valid account) from one source IP within 5 min, then a successful
+       SSH login from that IP. frequency=6 = 5 earlier 5760 events + the 5715 success. -->
+  <rule id="100100" level="12" frequency="6" timeframe="300" ignore="60">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>5760</if_matched_sid>
+    <same_srcip />
+    <description>SentinelOps R1: SSH login of $(dstuser) from $(srcip) after repeated authentication failures from the same source (5 in 5 min)</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,brute_force_success,</group>
+  </rule>
+
+  <!-- R2: a new local account authenticates (SSH, su, login) within 10 min of its creation -->
+  <rule id="100101" level="10" timeframe="600">
+    <if_group>authentication_success</if_group>
+    <if_matched_sid>5902</if_matched_sid>
+    <same_user />
+    <description>SentinelOps R2: newly created local account $(dstuser) authenticated within 10 min of creation</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1078.003</id>
+    </mitre>
+    <group>account_created_then_used,</group>
+  </rule>
+
+  <!-- R4 (level above R3: observed child evaluation favours the higher level, and an R3 still in its ignore
+       window would otherwise mask R4):
+       >= 3 failed sudo password attempts by a user within 5 min, then a successful sudo by the same user.
+       frequency=4 = 3 earlier 5401 events + the success. -->
+  <rule id="100103" level="12" frequency="4" timeframe="300" ignore="60">
+    <if_sid>5402, 5403</if_sid>
+    <if_matched_sid>5401</if_matched_sid>
+    <same_srcuser />
+    <description>SentinelOps R4: sudo by $(srcuser) succeeded after repeated failed password attempts (3 in 5 min)</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1548.003</id>
+    </mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+
+  <!-- R3: an account added to a privileged group (sudo/admin/wheel/adm/root) runs sudo within 15 min -->
+  <rule id="100102" level="11" timeframe="900" ignore="300">
+    <if_sid>5402, 5403</if_sid>
+    <if_matched_sid>2947</if_matched_sid>
+    <same_srcuser />
+    <description>SentinelOps R3: $(srcuser) was added to a privileged group and executed '$(command)' as $(dstuser) within 15 min</description>
+    <mitre>
+      <id>T1098</id>
+      <id>T1548.003</id>
+    </mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+  <!-- R5: burst of >= 10 monitored file modifications (550) on one agent within 60 s (9 earlier + current) -->
+  <rule id="100104" level="10" frequency="10" timeframe="60" ignore="300">
+    <if_sid>550</if_sid>
+    <if_matched_sid>550</if_matched_sid>
+    <same_location />
+    <description>SentinelOps R5: burst of monitored file modifications (10 in 60 s) on $(agent.name), last: $(file)</description>
+    <mitre>
+      <id>T1486</id>
+      <id>T1565.001</id>
+    </mitre>
+    <group>fim_burst,</group>
+  </rule>
+
+  <!-- R5b: same burst logic for newly created files (554), e.g. mass drop of encrypted copies or payloads -->
+  <rule id="100106" level="10" frequency="10" timeframe="60" ignore="300">
+    <if_sid>554</if_sid>
+    <if_matched_sid>554</if_matched_sid>
+    <same_location />
+    <description>SentinelOps R5: burst of new files in monitored paths (10 in 60 s) on $(agent.name), last: $(file)</description>
+    <mitre>
+      <id>T1486</id>
+      <id>T1105</id>
+    </mitre>
+    <group>fim_burst,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,91 @@
+[
+  {"id": "R1-pos-1", "rule": "100100", "kind": "positive", "expect": "100100", "events": [
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3002]: Accepted password for p3test from 10.10.10.77 port 40002 ssh2"]},
+  {"id": "R1-pos-2-several-accounts", "rule": "100100", "kind": "positive", "expect": "100100", "events": [
+    "sshd[3001]: Failed password for sentinel from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for root from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for sentinel from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3002]: Accepted password for p3test from 10.10.10.77 port 40002 ssh2"]},
+  {"id": "R1-neg-no-failures", "rule": "100100", "kind": "negative", "expect": "5715", "events": [
+    "sshd[3002]: Accepted publickey for sentinel from 10.10.10.77 port 40002 ssh2: ED25519 SHA256:x"]},
+  {"id": "R1-bnd-threshold-4", "rule": "100100", "kind": "boundary", "expect": "5715", "events": [
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.77 port 40001 ssh2",
+    "sshd[3002]: Accepted password for p3test from 10.10.10.77 port 40002 ssh2"]},
+  {"id": "R1-bnd-other-source", "rule": "100100", "kind": "boundary", "expect": "5715", "events": [
+    "sshd[3001]: Failed password for p3test from 10.10.10.78 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.78 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.78 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.78 port 40001 ssh2",
+    "sshd[3001]: Failed password for p3test from 10.10.10.78 port 40001 ssh2",
+    "sshd[3002]: Accepted password for p3test from 10.10.10.77 port 40002 ssh2"]},
+
+  {"id": "R2-pos-su", "rule": "100101", "kind": "positive", "expect": "100101", "events": [
+    "useradd[3101]: new user: name=p3new, UID=1101, GID=1101, home=/home/p3new, shell=/bin/bash, from=/dev/pts/0",
+    "su[3102]: pam_unix(su-l:session): session opened for user p3new(uid=1101) by sentinel(uid=0)"]},
+  {"id": "R2-pos-ssh", "rule": "100101", "kind": "positive", "expect": "100101", "events": [
+    "useradd[3101]: new user: name=p3new, UID=1101, GID=1101, home=/home/p3new, shell=/bin/bash, from=/dev/pts/0",
+    "sshd[3103]: Accepted publickey for p3new from 10.10.10.1 port 40100 ssh2: ED25519 SHA256:x"]},
+  {"id": "R2-neg-existing-account", "rule": "100101", "kind": "negative", "expect": "5501", "events": [
+    "su[3102]: pam_unix(su-l:session): session opened for user p3new(uid=1101) by sentinel(uid=0)"]},
+  {"id": "R2-bnd-other-account", "rule": "100101", "kind": "boundary", "expect_not": "100101", "events": [
+    "useradd[3101]: new user: name=p3new, UID=1101, GID=1101, home=/home/p3new, shell=/bin/bash, from=/dev/pts/0",
+    "su[3102]: pam_unix(su-l:session): session opened for user p3other(uid=1102) by sentinel(uid=0)"]},
+
+  {"id": "R3-pos-usermod", "rule": "100102", "kind": "positive", "expect": "100102", "events": [
+    "usermod[3201]: add 'p3adm' to group 'sudo'",
+    "usermod[3201]: add 'p3adm' to shadow group 'sudo'",
+    "sudo[3202]:    p3adm : TTY=pts/0 ; PWD=/home/p3adm ; USER=root ; COMMAND=/usr/bin/id"]},
+  {"id": "R3-neg-unprivileged-group", "rule": "100102", "kind": "negative", "expect_not": "100102", "events": [
+    "usermod[3201]: add 'p3adm' to group 'docker'",
+    "sudo[3202]:    p3adm : TTY=pts/0 ; PWD=/home/p3adm ; USER=root ; COMMAND=/usr/bin/id"]},
+  {"id": "R3-bnd-other-account", "rule": "100102", "kind": "boundary", "expect_not": "100102", "events": [
+    "usermod[3201]: add 'p3adm' to group 'sudo'",
+    "sudo[3202]:    p3other : TTY=pts/0 ; PWD=/home/p3other ; USER=root ; COMMAND=/usr/bin/id"]},
+
+  {"id": "R4-pos", "rule": "100103", "kind": "positive", "expect": "100103", "events": [
+    "sudo[3301]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3302]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3303]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3304]:     p3u : TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id"]},
+  {"id": "R4-neg-success-only", "rule": "100103", "kind": "negative", "expect_not": "100103", "events": [
+    "sudo[3304]:     p3u : TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id"]},
+  {"id": "R4-bnd-threshold-2", "rule": "100103", "kind": "boundary", "expect_not": "100103", "events": [
+    "sudo[3301]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3302]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3304]:     p3u : TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id"]},
+  {"id": "R4-bnd-other-user", "rule": "100103", "kind": "boundary", "expect_not": "100103", "events": [
+    "sudo[3301]:     p3x : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3x ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3302]:     p3x : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3x ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3303]:     p3x : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3x ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3304]:     p3u : TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id"]},
+
+  {"id": "R4-precedence-after-R3-context", "rule": "100103", "kind": "boundary", "expect": "100103", "events": [
+    "usermod[3201]: add 'p3u' to group 'sudo'",
+    "sudo[3301]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3302]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3303]:     p3u : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id",
+    "sudo[3304]:     p3u : TTY=pts/0 ; PWD=/home/p3u ; USER=root ; COMMAND=/usr/bin/id"]},
+
+  {"id": "CTI-lab-ip-web", "rule": "100211", "kind": "positive", "expect": "100211", "events": [
+    "10.10.10.66 - - [23/Dec/2026:10:00:00 +0000] \"GET / HTTP/1.1\" 200 36 \"-\" \"curl/8.5.0\""]},
+  {"id": "CTI-unknown-ip-web", "rule": "100211", "kind": "negative", "expect": "100030", "events": [
+    "10.10.10.67 - - [23/Dec/2026:10:00:00 +0000] \"GET / HTTP/1.1\" 200 36 \"-\" \"curl/8.5.0\""]},
+  {"id": "CTI-lab-domain", "rule": "100212", "kind": "positive", "expect": "100212", "events": [
+    "dnsmasq[812]: query[A] c2-test.sentinelops.invalid from 127.0.0.1"]},
+  {"id": "CTI-unknown-domain", "rule": "100212", "kind": "negative", "expect": "100020", "events": [
+    "dnsmasq[812]: query[A] example.com from 127.0.0.1"]},
+  {"id": "CTI-feed-ip-ssh", "rule": "100200", "kind": "positive", "expect": "100200", "events": [
+    "sshd[3001]: Failed password for invalid user admin from {FEED_IP} port 40001 ssh2"]},
+  {"id": "CTI-unknown-ip-ssh", "rule": "100200", "kind": "negative", "expect": "5710", "events": [
+    "sshd[3001]: Failed password for invalid user admin from 10.10.10.67 port 40001 ssh2"]}
+]

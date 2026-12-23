@@ -1,0 +1,11 @@
+[Unit]
+Description=Run SentinelOps CTI ingestion every 12 hours
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=12h
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

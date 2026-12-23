@@ -1,0 +1,22 @@
+<!--
+  SentinelOps custom decoders: dnsmasq query log (no stock decoder exists).
+  Example: Dec 22 10:00:00 web-lnx01 dnsmasq[812]: query[A] example.com from 127.0.0.1
+  Fields: dns.query_type, dns.query, srcip | dns.query, dns.answer
+-->
+<decoder name="sentinelops-dnsmasq">
+  <program_name>^dnsmasq$</program_name>
+</decoder>
+
+<decoder name="sentinelops-dnsmasq-query">
+  <parent>sentinelops-dnsmasq</parent>
+  <prematch type="pcre2">^query\[</prematch>
+  <regex type="pcre2">^query\[(\S+?)\] (\S+) from (\S+)</regex>
+  <order>dns.query_type, dns.query, srcip</order>
+</decoder>
+
+<decoder name="sentinelops-dnsmasq-reply">
+  <parent>sentinelops-dnsmasq</parent>
+  <prematch type="pcre2">^(?:reply|cached) </prematch>
+  <regex type="pcre2">^(?:reply|cached) (\S+) is (\S+)</regex>
+  <order>dns.query, dns.answer</order>
+</decoder>

@@ -1,0 +1,1 @@
+[{"ip_address":"9.9.9.9","port":443,"status":"offline","malware":"Emotet","first_seen":"2022-06-04 21:24:53"},{"ip_address":"149.112.112.112","port":8080,"status":"online","malware":"QakBot"},{"ip_address":"192.168.1.1","malware":"x"},"garbage"]

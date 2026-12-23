@@ -1,0 +1,76 @@
+<!--
+  SentinelOps visibility rules (IDs 100000-100099).
+  Purpose: index normalized telemetry that the stock ruleset keeps at level 0, so it is searchable.
+  These are not correlation rules; detections live in 100100-100199 (P3).
+-->
+<group name="sentinelops,audit,">
+
+  <rule id="100010" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^exec_user$</field>
+    <description>Audit: user command executed: $(audit.command) (auid=$(audit.auid), euid=$(audit.euid))</description>
+    <group>audit_command,process_creation,</group>
+    <mitre><id>T1059</id></mitre>
+  </rule>
+
+  <rule id="100011" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^exec_web$</field>
+    <description>Audit: process executed by web server account: $(audit.command)</description>
+    <group>audit_command,process_creation,web_process,</group>
+    <mitre><id>T1059.004</id></mitre>
+  </rule>
+
+  <rule id="100012" level="6">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^priv_esc$</field>
+    <description>Audit: setuid execution to root by user session: $(audit.exe) (auid=$(audit.auid))</description>
+    <group>privilege_escalation,</group>
+    <mitre><id>T1548</id></mitre>
+  </rule>
+
+  <rule id="100013" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^net_connect$|^net_web$</field>
+    <description>Audit: outbound network connection by $(audit.exe) (key=$(audit.key))</description>
+    <group>network_connection,</group>
+  </rule>
+
+  <rule id="100014" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^identity$|^sudoers$</field>
+    <description>Audit: identity or privilege configuration modified ($(audit.key)) by $(audit.exe)</description>
+    <group>account_changed,</group>
+    <mitre><id>T1098</id></mitre>
+  </rule>
+
+  <rule id="100015" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^sshd_config$|^cron$|^systemd_unit$|^net_config$|^audit_config$|^time_change$|^kernel_module$</field>
+    <description>Audit: system configuration change ($(audit.key)) by $(audit.exe)</description>
+    <group>config_changed,</group>
+  </rule>
+
+</group>
+
+<group name="sentinelops,dns,">
+
+  <rule id="100020" level="3">
+    <decoded_as>sentinelops-dnsmasq</decoded_as>
+    <field name="dns.query_type">\S+</field>
+    <description>DNS query $(dns.query_type) $(dns.query) from $(srcip)</description>
+    <group>dns_query,</group>
+  </rule>
+
+</group>
+
+<group name="sentinelops,web,accesslog,">
+
+  <rule id="100030" level="3">
+    <if_sid>31100, 31107, 31108</if_sid>
+    <id>^2|^3</id>
+    <description>Web: $(protocol) $(url) returned $(id) to $(srcip)</description>
+    <group>web_request,</group>
+  </rule>
+
+</group>

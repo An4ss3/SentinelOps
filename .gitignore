@@ -1,0 +1,51 @@
+# Secrets
+.env
+*.env
+!*.env.example
+*.key
+*.pem
+*.crt
+wazuh-install-files.tar
+wazuh-passwords.txt
+**/secrets/
+
+# Course material (not redistributed)
+*.pdf
+
+# Internal working notes and AI-agent instructions (kept local)
+AGENTS.md
+PROJECT_STATE.md
+.kiro/
+
+# VM artifacts and large binaries
+*.iso
+*.vmdk
+*.vmem
+*.vmsn
+*.vmss
+*.nvram
+*.ova
+*.ovf
+*.vmx
+*.vmsd
+*.vmxf
+*.tgz
+*.tar
+*.log
+
+# CTI runtime data (generated)
+cti/data/
+cti/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

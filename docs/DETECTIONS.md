@@ -1,0 +1,46 @@
+# Detection engineering (P3)
+
+Rules: `wazuh/rules/9110-sentinelops-correlation_rules.xml` (correlation), `9120-sentinelops-cti_rules.xml` (CTI, separate).
+Decoder: `wazuh/decoders/9101-sentinelops-usermod_decoders.xml`. Tests: `wazuh/tests/correlation-cases.json` (logtest replay), `infra/validate/p3-e2e-activity.sh` + `validate-p3.py` (end-to-end). Run all: `Deploy-Lab.ps1 -Step ValidateP3`.
+
+## Correlation rules and MITRE ATT&CK coverage
+
+| Rule | Detection | Correlation key | Threshold / window | Level | MITRE ATT&CK |
+|------|-----------|-----------------|--------------------|-------|--------------|
+| 100100 (R1) | SSH password failures then successful SSH login | `srcip` | 5 × 5760 then 5715, 300 s (ignore 60 s) | 12 | T1110.001 Password Guessing, T1078 Valid Accounts |
+| 100101 (R2) | New local account authenticates (ssh, su, login) | account (`dstuser`, `same_user`) | 5902 then any `authentication_success`, 600 s | 10 | T1136.001 Create Local Account, T1078.003 Local Accounts |
+| 100102 (R3) | Account added to privileged group runs sudo | account (`srcuser`, see decoder) | 2947 (sudo/admin/wheel/adm/root) then 5402/5403, 900 s (ignore 300 s) | 11 | T1098 Account Manipulation, T1548.003 Sudo and Sudo Caching |
+| 100103 (R4) | Repeated sudo password failures then success | `srcuser` | 3 × 5401 then 5402/5403, 300 s (ignore 60 s) | 12 | T1110.001, T1548.003 |
+| 100104 (R5) | Burst of modifications of monitored files | agent (`same_location`) | 10 × 550 in 60 s (ignore 300 s) | 10 | T1486 Data Encrypted for Impact, T1565.001 Stored Data Manipulation |
+| 100106 (R5b) | Burst of new files in monitored paths | agent | 10 × 554 in 60 s (ignore 300 s) | 10 | T1486, T1105 Ingress Tool Transfer |
+
+R5 is split in two rules because only `if_matched_sid` (single ID) works for these chains (below).
+
+## Engineering notes (verified on Wazuh 4.14.12 with `wazuh-logtest`)
+
+- `frequency="N"` fires when N−1 earlier `if_matched_sid` events exist in the window, so the current event is the N-th. R1 uses 6 (5 failures + success), R4 uses 4.
+- `if_matched_group` and `same_field` on static fields (`dstuser`) never matched and are not used. `same_dstuser` is not a valid option; `same_user` compares `dstuser`.
+- Stock decoders put the new group member in `dstuser` but the sudo invoker in `srcuser`. A sibling decoder can't be attached to sudo, because the stock ruleset defines two top-level `sudo` decoders. The SentinelOps sibling of `usermod-fields` therefore also writes the member to `srcuser`, only for privileged groups. The gpasswd path (stock 2961) is not correlated. That's a documented gap.
+- Child-rule precedence does not follow file order. When R3 (level 12 at the time) and R4 (level 10) both matched, R3 won, and an R3 still inside its `ignore` window also hid R4. R4 is now level 12 and R3 level 11, covered by test `R4-precedence-after-R3-context`. If the brute-forced account was just created, R2 can take precedence over R1. Both are true positives.
+- Adaptations from the candidate list: R1 counts only failures on valid accounts (5760). Invalid-user attempts (5710) are a separate stock rule and can't be combined without `if_matched_group`. R5 is split into modification and creation bursts.
+- No native rule is duplicated. Stock 40112 needs a prior brute-force alert (≥ 8 failures in 120 s). Stock 5404 has no success condition. 5902 and 2947 are single events.
+
+## False-positive considerations
+
+| Rule | Likely benign cause | Mitigation |
+|------|---------------------|------------|
+| R1 | User mistypes the password 5 times, then succeeds | 5-failure threshold; review `srcip` (internal admin workstation vs unknown) |
+| R2 | Admin creates an account and tests it with `su -` | Expected during onboarding; check ticket/owner; system accounts never authenticate |
+| R3 | Legitimate promotion to sudo followed by first use | Requires change record; level 12 because it is rare on servers |
+| R4 | Typos on sudo password | 3 failures in 5 min; `ignore` limits repeats |
+| R5 | Package upgrades, deployments, log rotation in monitored paths | Scope limited to lab/config paths (`agent.conf`); 10 events in 60 s; `ignore` 300 s |
+
+## Test results
+
+The counts below come from the last ValidateP3 run in `evidence/P3/`. Test types are listed separately:
+
+- **Unit:** CTI Python tests run offline (`cti/tests`).
+- **Synthetic replay:** logtest. One session per case, sanitized lines.
+- **End-to-end:** activity on WEB-LNX01, then a check of the alert indexed in OpenSearch. R1 and the CTI feed IP are replayed through journald with `logger`, because no credential attack is allowed. The other steps are genuine admin actions.
+
+See `evidence/P3/README.md` for the result table.

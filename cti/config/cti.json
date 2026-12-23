@@ -1,0 +1,52 @@
+{
+  "lists_dir": "/var/ossec/etc/lists/sentinelops",
+  "state_dir": "/var/lib/sentinelops/cti",
+  "log_file": "/var/log/sentinelops/cti.log",
+  "env_file": "/etc/sentinelops/cti.env",
+  "lab_file": "/opt/sentinelops/cti/lab/lab-indicators.json",
+  "lab_cidrs": ["10.10.10.0/24"],
+  "lists_group": "wazuh",
+  "timeout_s": 20,
+  "retries": 3,
+  "backoff_s": 5,
+  "max_cache_age_h": 168,
+  "max_indicators_per_type": 50000,
+  "apply": {
+    "mode": "wazuh",
+    "validate_cmd": ["/var/ossec/bin/wazuh-analysisd", "-t"],
+    "validate_fail_patterns": ["ERROR", "WARNING: \\(1103\\)", "WARNING: \\(7616\\)"],
+    "reload_cmd": ["systemctl", "restart", "wazuh-manager"],
+    "health_cmd": ["systemctl", "is-active", "--quiet", "wazuh-manager"],
+    "health_timeout_s": 180
+  },
+  "sources": [
+    {
+      "name": "ipsum",
+      "enabled": true,
+      "format": "ipsum",
+      "url": "https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt",
+      "min_score": 3,
+      "ttl_h": 48,
+      "license": "Unlicense (public domain), github.com/stamparm/ipsum"
+    },
+    {
+      "name": "feodo",
+      "enabled": true,
+      "format": "feodo_json",
+      "url": "https://feodotracker.abuse.ch/downloads/ipblocklist.json",
+      "ttl_h": 168,
+      "license": "CC0, abuse.ch Feodo Tracker terms of use"
+    },
+    {
+      "name": "otx",
+      "enabled": true,
+      "format": "otx",
+      "url": "https://otx.alienvault.com/api/v1/pulses/subscribed",
+      "api_key_env": "OTX_API_KEY",
+      "days": 30,
+      "max_pages": 20,
+      "ttl_h": 720,
+      "license": "AlienVault OTX terms of service (free account)"
+    }
+  ]
+}
