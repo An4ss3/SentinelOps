@@ -1,0 +1,549 @@
+{
+ "correlation_tests": {
+  "P3 final": {
+   "cases": 23,
+   "pass": 23,
+   "by_kind": {
+    "positive": 9,
+    "negative": 7,
+    "boundary": 7
+   },
+   "by_rule": {
+    "100100": {
+     "positive": 2,
+     "negative": 1,
+     "boundary": 2
+    },
+    "100101": {
+     "positive": 2,
+     "negative": 1,
+     "boundary": 1
+    },
+    "100102": {
+     "positive": 1,
+     "negative": 1,
+     "boundary": 1
+    },
+    "100103": {
+     "positive": 1,
+     "negative": 1,
+     "boundary": 3
+    },
+    "100200": {
+     "positive": 1,
+     "negative": 1
+    },
+    "100211": {
+     "positive": 1,
+     "negative": 1
+    },
+    "100212": {
+     "positive": 1,
+     "negative": 1
+    }
+   }
+  },
+  "P4.5 regression": {
+   "cases": 30,
+   "pass": 30,
+   "by_kind": {
+    "positive": 12,
+    "negative": 8,
+    "boundary": 10
+   },
+   "by_rule": {
+    "100100": {
+     "positive": 2,
+     "negative": 1,
+     "boundary": 2
+    },
+    "100101": {
+     "positive": 2,
+     "negative": 1,
+     "boundary": 1
+    },
+    "100102": {
+     "positive": 1,
+     "negative": 1,
+     "boundary": 1
+    },
+    "100103": {
+     "positive": 1,
+     "negative": 1,
+     "boundary": 3
+    },
+    "100107": {
+     "positive": 1,
+     "negative": 1,
+     "boundary": 2
+    },
+    "100108": {
+     "positive": 1
+    },
+    "100200": {
+     "positive": 1,
+     "negative": 1
+    },
+    "100202": {
+     "positive": 1,
+     "boundary": 1
+    },
+    "100211": {
+     "positive": 1,
+     "negative": 1
+    },
+    "100212": {
+     "positive": 1,
+     "negative": 1
+    }
+   }
+  }
+ },
+ "latency": {
+  "P3_e2e_final_positive_checks": {
+   "n": 10,
+   "min": 3.0,
+   "max": 2120.0,
+   "mean": 943.5,
+   "median": 838.5,
+   "sd": 785.012
+  },
+  "P4_final_run7_detection_checks": {
+   "n": 10,
+   "min": -11.0,
+   "max": 2303.0,
+   "mean": 1008.7,
+   "median": 1064.5,
+   "sd": 681.753
+  },
+  "P4_runs_pooled_detection_checks": {
+   "n": 57,
+   "min": -24.0,
+   "max": 2303.0,
+   "mean": 761.544,
+   "median": 631.0,
+   "sd": 715.153,
+   "p95": 1962.8
+  },
+  "P4_runs_per_step": {
+   "NC CTI IP (lab)": {
+    "n": 6,
+    "min": 234.0,
+    "max": 1909.0,
+    "mean": 1284.5,
+    "median": 1409.5,
+    "sd": 566.144
+   },
+   "S1 R1b (rejeu SSH)": {
+    "n": 4,
+    "min": 128.0,
+    "max": 2303.0,
+    "mean": 1132.25,
+    "median": 1049.0,
+    "sd": 903.725
+   },
+   "S2 R2 compte créé": {
+    "n": 6,
+    "min": 33.0,
+    "max": 2218.0,
+    "mean": 949.0,
+    "median": 852.0,
+    "sd": 776.4
+   },
+   "S3 R3 groupe privilégié": {
+    "n": 5,
+    "min": 400.0,
+    "max": 2178.0,
+    "mean": 1045.8,
+    "median": 1018.0,
+    "sd": 710.294
+   },
+   "S4 R4 sudo": {
+    "n": 6,
+    "min": 840.0,
+    "max": 1677.0,
+    "mean": 1456.667,
+    "median": 1566.0,
+    "sd": 311.168
+   },
+   "S5 CTI IP (lab)": {
+    "n": 6,
+    "min": 39.0,
+    "max": 1528.0,
+    "mean": 591.667,
+    "median": 297.0,
+    "sd": 668.88
+   },
+   "S5 blocage": {
+    "n": 6,
+    "min": 261.0,
+    "max": 3619.0,
+    "mean": 2300.833,
+    "median": 2240.5,
+    "sd": 1206.244
+   },
+   "S6 CTI domaine (lab)": {
+    "n": 6,
+    "min": 631.0,
+    "max": 1450.0,
+    "mean": 1123.0,
+    "median": 1254.5,
+    "sd": 332.667
+   },
+   "S7 R5 créations": {
+    "n": 6,
+    "min": -24.0,
+    "max": 986.0,
+    "mean": 154.167,
+    "median": -11.0,
+    "sd": 407.582
+   },
+   "S7 R5 modifications": {
+    "n": 6,
+    "min": -14.0,
+    "max": 256.0,
+    "mean": 36.5,
+    "median": -10.0,
+    "sd": 107.942
+   },
+   "S7 CTI hash (lab)": {
+    "n": 6,
+    "min": 10.0,
+    "max": 18.0,
+    "mean": 12.833,
+    "median": 11.0,
+    "sd": 3.71
+   }
+  },
+  "P4_failed_checks_per_run": {
+   "run1:S1 R1b (rejeu SSH)": 1,
+   "run3:S1 R1b (rejeu SSH)": 1,
+   "run4:S3 R3 groupe privilégié": 1
+  },
+  "note": "latency = alert timestamp on SOC-WAZUH minus MARK written on WEB-LNX01 after the action command returned (clocks NTP-synchronised to the SOC, offset in the order of milliseconds). Negative values mean the alert preceded the end of a multi-file action (burst)."
+ },
+ "containment": {
+  "runs": [
+   {
+    "run": "run1",
+    "rule_installed": "1",
+    "http_during_block": "000",
+    "http_after_release": "200",
+    "block_poll_latency_s": 2.0,
+    "release_wait_after_S7_s": 109.0,
+    "block_decision_after_request_s": -0.5,
+    "block_duration_s": 121.0,
+    "admin_ssh_fresh_connection_ms": null
+   },
+   {
+    "run": "run2",
+    "rule_installed": "1",
+    "http_during_block": "000",
+    "http_after_release": "200",
+    "block_poll_latency_s": 2.0,
+    "release_wait_after_S7_s": 108.0,
+    "block_decision_after_request_s": 1.4,
+    "block_duration_s": 120.0,
+    "admin_ssh_fresh_connection_ms": null
+   },
+   {
+    "run": "run3",
+    "rule_installed": "1",
+    "http_during_block": "000",
+    "http_after_release": "200",
+    "block_poll_latency_s": 2.0,
+    "release_wait_after_S7_s": 109.0,
+    "block_decision_after_request_s": -0.1,
+    "block_duration_s": 121.0,
+    "admin_ssh_fresh_connection_ms": null
+   },
+   {
+    "run": "run4",
+    "rule_installed": "1",
+    "http_during_block": "000",
+    "http_after_release": "200",
+    "block_poll_latency_s": 2.0,
+    "release_wait_after_S7_s": 109.0,
+    "block_decision_after_request_s": -0.3,
+    "block_duration_s": 121.0,
+    "admin_ssh_fresh_connection_ms": null
+   },
+   {
+    "run": "run5",
+    "rule_installed": "1",
+    "http_during_block": "000",
+    "http_after_release": "200",
+    "block_poll_latency_s": 2.0,
+    "release_wait_after_S7_s": 109.0,
+    "block_decision_after_request_s": -0.2,
+    "block_duration_s": 121.0,
+    "admin_ssh_fresh_connection_ms": null
+   },
+   {
+    "run": "run7",
+    "rule_installed": "1",
+    "http_during_block": "000",
+    "http_after_release": "200",
+    "block_poll_latency_s": 2.0,
+    "release_wait_after_S7_s": 112.0,
+    "block_decision_after_request_s": 0.7,
+    "block_duration_s": 122.0,
+    "admin_ssh_fresh_connection_ms": "256"
+   }
+  ],
+  "block_duration_s": {
+   "n": 6,
+   "min": 120.0,
+   "max": 122.0,
+   "mean": 121.0,
+   "median": 121.0,
+   "sd": 0.632
+  },
+  "block_decision_after_request_s": {
+   "n": 6,
+   "min": -0.5,
+   "max": 1.4,
+   "mean": 0.167,
+   "median": -0.15,
+   "sd": 0.731
+  },
+  "note": "configured timeout 120 s; containment log timestamps have 1 s resolution"
+ },
+ "cti": {
+  "runs_n": 15,
+  "duration_by_mode_s": {
+   "échec sans cache": {
+    "n": 1,
+    "min": 30.1,
+    "max": 30.1,
+    "mean": 30.1,
+    "median": 30.1
+   },
+   "frais + rechargement": {
+    "n": 3,
+    "min": 16.41,
+    "max": 22.9,
+    "mean": 19.087,
+    "median": 17.95,
+    "sd": 3.391
+   },
+   "frais, sans application": {
+    "n": 4,
+    "min": 1.4,
+    "max": 9.19,
+    "mean": 3.49,
+    "median": 1.685,
+    "sd": 3.805
+   },
+   "frais, inchangé": {
+    "n": 6,
+    "min": 1.51,
+    "max": 8.81,
+    "mean": 3.313,
+    "median": 1.86,
+    "sd": 2.897
+   },
+   "repli cache": {
+    "n": 1,
+    "min": 30.92,
+    "max": 30.92,
+    "mean": 30.92,
+    "median": 30.92
+   }
+  },
+  "last_run_per_source": {
+   "ipsum": {
+    "ts": "2026-12-24T16:31:57Z",
+    "source": "ipsum",
+    "status": "fresh",
+    "retrieved": 154426,
+    "accepted": 20796,
+    "rejected": 0,
+    "duplicates": 0,
+    "below_threshold": 133630,
+    "duration_s": 0.861
+   },
+   "feodo": {
+    "ts": "2026-12-24T16:31:58Z",
+    "source": "feodo",
+    "status": "fresh",
+    "retrieved": 5,
+    "accepted": 5,
+    "rejected": 0,
+    "duplicates": 0,
+    "below_threshold": 0,
+    "duration_s": 0.331
+   },
+   "phishingarmy": {
+    "ts": "2026-12-24T16:31:59Z",
+    "source": "phishingarmy",
+    "status": "fresh",
+    "retrieved": 148298,
+    "accepted": 148298,
+    "rejected": 0,
+    "duplicates": 0,
+    "below_threshold": 0,
+    "duration_s": 1.686
+   },
+   "malhash": {
+    "ts": "2026-12-24T16:32:00Z",
+    "source": "malhash",
+    "status": "fresh",
+    "retrieved": 131072,
+    "accepted": 50000,
+    "rejected": 0,
+    "duplicates": 0,
+    "below_threshold": 81072,
+    "duration_s": 1.209
+   }
+  }
+ },
+ "timeline": {
+  "t0_utc": "2026-12-23T22:28:28.471000+00:00",
+  "marks_s": {
+   "BASELINE-END": 0.0,
+   "NEGCTRL-trigger": 0.079,
+   "MODE-ON": 14.114,
+   "S1-bruteforce-success": 19.135,
+   "S2-account-created": 24.033,
+   "S2-account-used": 26.09,
+   "S3-group-change": 26.153,
+   "S3-sudo": 28.219,
+   "S4-sudo-after-failures": 36.508,
+   "S5-lab-ip-request": 135.785,
+   "S5-blocked-check": 142.83,
+   "S6-lab-domain": 142.964,
+   "S7-payload-hash": 142.986,
+   "S7-mass-create": 143.1,
+   "S7-mass-modify": 149.22,
+   "S8-release-observed": 260.786,
+   "S9-recovery": 265.983
+  },
+  "alerts_in_timeline": {
+   "100211": 3,
+   "100231": 6,
+   "100220": 10,
+   "100210": 5,
+   "100230": 2,
+   "100107": 1,
+   "100101": 6,
+   "100102": 1,
+   "100103": 1,
+   "100213": 1,
+   "100212": 1,
+   "100106": 1,
+   "100104": 1
+  }
+ },
+ "resources": {
+  "vm_memory": [
+   {
+    "checkpoint": "P2 (22/12 19:04)",
+    "vm": "SOC-WAZUH",
+    "total_mb": 7944,
+    "used_mb": 5340,
+    "available_mb": 2324
+   },
+   {
+    "checkpoint": "P4 (23/12 21:40)",
+    "vm": "SOC-WAZUH",
+    "total_mb": 7944,
+    "used_mb": 5629,
+    "available_mb": 2039
+   },
+   {
+    "checkpoint": "P4 (23/12 21:40)",
+    "vm": "WEB-LNX01",
+    "total_mb": 1463,
+    "used_mb": 421,
+    "available_mb": 1041
+   },
+   {
+    "checkpoint": "P4.5 (24/12)",
+    "vm": "SOC-WAZUH",
+    "total_mb": 7944,
+    "used_mb": 5489,
+    "available_mb": 2180
+   },
+   {
+    "checkpoint": "P4.5 (24/12)",
+    "vm": "WEB-LNX01",
+    "total_mb": 1463,
+    "used_mb": 404,
+    "available_mb": 1059
+   },
+   {
+    "checkpoint": "P4.5 après correctif heap",
+    "vm": "SOC-WAZUH",
+    "total_mb": 7944,
+    "used_mb": 3484,
+    "available_mb": 4179
+   }
+  ],
+  "host": [
+   {
+    "checkpoint": "P4",
+    "host_available_mb": 496
+   },
+   {
+    "checkpoint": "P4.5",
+    "host_available_mb": 226
+   }
+  ]
+ },
+ "severity": {
+  "population": "security alerts (level >= 5, enrichment excluded) indexed 2026-12-22T00:00:00.000Z -> 2026-12-23T22:33:27.625Z",
+  "medium_5_7": 1048,
+  "high_8_11": 244,
+  "critical_12_plus": 26,
+  "telemetry_level_lt5": 23447,
+  "cti_matches": 90,
+  "cti_enrichment_events": 90,
+  "correlation_alerts": 103
+ },
+ "dashboard_consistency": {
+  "window": [
+   "2026-12-22T00:00:00.000Z",
+   "2026-12-23T21:04:00.000Z"
+  ],
+  "kpis": [
+   {
+    "kpi": "Telemetry events",
+    "rendered": 12672,
+    "direct_query": 12672,
+    "equal": true
+   },
+   {
+    "kpi": "Security alerts",
+    "rendered": 809,
+    "direct_query": 809,
+    "equal": true
+   },
+   {
+    "kpi": "High + critical alerts",
+    "rendered": 124,
+    "direct_query": 124,
+    "equal": true
+   },
+   {
+    "kpi": "CTI matches",
+    "rendered": 33,
+    "direct_query": 33,
+    "equal": true
+   },
+   {
+    "kpi": "Correlation alerts R1-R5",
+    "rendered": 52,
+    "direct_query": 52,
+    "equal": true
+   },
+   {
+    "kpi": "Endpoints active",
+    "rendered": 1,
+    "direct_query": 1,
+    "equal": true
+   }
+  ],
+  "all_equal": true
+ }
+}

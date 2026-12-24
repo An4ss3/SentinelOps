@@ -1,0 +1,87 @@
+{
+ "runs": [
+  {
+   "run": "run1",
+   "rule_installed": "1",
+   "http_during_block": "000",
+   "http_after_release": "200",
+   "block_poll_latency_s": 2.0,
+   "release_wait_after_S7_s": 109.0,
+   "block_decision_after_request_s": -0.5,
+   "block_duration_s": 121.0,
+   "admin_ssh_fresh_connection_ms": null
+  },
+  {
+   "run": "run2",
+   "rule_installed": "1",
+   "http_during_block": "000",
+   "http_after_release": "200",
+   "block_poll_latency_s": 2.0,
+   "release_wait_after_S7_s": 108.0,
+   "block_decision_after_request_s": 1.4,
+   "block_duration_s": 120.0,
+   "admin_ssh_fresh_connection_ms": null
+  },
+  {
+   "run": "run3",
+   "rule_installed": "1",
+   "http_during_block": "000",
+   "http_after_release": "200",
+   "block_poll_latency_s": 2.0,
+   "release_wait_after_S7_s": 109.0,
+   "block_decision_after_request_s": -0.1,
+   "block_duration_s": 121.0,
+   "admin_ssh_fresh_connection_ms": null
+  },
+  {
+   "run": "run4",
+   "rule_installed": "1",
+   "http_during_block": "000",
+   "http_after_release": "200",
+   "block_poll_latency_s": 2.0,
+   "release_wait_after_S7_s": 109.0,
+   "block_decision_after_request_s": -0.3,
+   "block_duration_s": 121.0,
+   "admin_ssh_fresh_connection_ms": null
+  },
+  {
+   "run": "run5",
+   "rule_installed": "1",
+   "http_during_block": "000",
+   "http_after_release": "200",
+   "block_poll_latency_s": 2.0,
+   "release_wait_after_S7_s": 109.0,
+   "block_decision_after_request_s": -0.2,
+   "block_duration_s": 121.0,
+   "admin_ssh_fresh_connection_ms": null
+  },
+  {
+   "run": "run7",
+   "rule_installed": "1",
+   "http_during_block": "000",
+   "http_after_release": "200",
+   "block_poll_latency_s": 2.0,
+   "release_wait_after_S7_s": 112.0,
+   "block_decision_after_request_s": 0.7,
+   "block_duration_s": 122.0,
+   "admin_ssh_fresh_connection_ms": "256"
+  }
+ ],
+ "block_duration_s": {
+  "n": 6,
+  "min": 120.0,
+  "max": 122.0,
+  "mean": 121.0,
+  "median": 121.0,
+  "sd": 0.632
+ },
+ "block_decision_after_request_s": {
+  "n": 6,
+  "min": -0.5,
+  "max": 1.4,
+  "mean": 0.167,
+  "median": -0.15,
+  "sd": 0.731
+ },
+ "note": "configured timeout 120 s; containment log timestamps have 1 s resolution"
+}

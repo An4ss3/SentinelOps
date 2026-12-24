@@ -1,0 +1,100 @@
+{
+ "P3 final": {
+  "cases": 23,
+  "pass": 23,
+  "by_kind": {
+   "positive": 9,
+   "negative": 7,
+   "boundary": 7
+  },
+  "by_rule": {
+   "100100": {
+    "positive": 2,
+    "negative": 1,
+    "boundary": 2
+   },
+   "100101": {
+    "positive": 2,
+    "negative": 1,
+    "boundary": 1
+   },
+   "100102": {
+    "positive": 1,
+    "negative": 1,
+    "boundary": 1
+   },
+   "100103": {
+    "positive": 1,
+    "negative": 1,
+    "boundary": 3
+   },
+   "100200": {
+    "positive": 1,
+    "negative": 1
+   },
+   "100211": {
+    "positive": 1,
+    "negative": 1
+   },
+   "100212": {
+    "positive": 1,
+    "negative": 1
+   }
+  }
+ },
+ "P4.5 regression": {
+  "cases": 30,
+  "pass": 30,
+  "by_kind": {
+   "positive": 12,
+   "negative": 8,
+   "boundary": 10
+  },
+  "by_rule": {
+   "100100": {
+    "positive": 2,
+    "negative": 1,
+    "boundary": 2
+   },
+   "100101": {
+    "positive": 2,
+    "negative": 1,
+    "boundary": 1
+   },
+   "100102": {
+    "positive": 1,
+    "negative": 1,
+    "boundary": 1
+   },
+   "100103": {
+    "positive": 1,
+    "negative": 1,
+    "boundary": 3
+   },
+   "100107": {
+    "positive": 1,
+    "negative": 1,
+    "boundary": 2
+   },
+   "100108": {
+    "positive": 1
+   },
+   "100200": {
+    "positive": 1,
+    "negative": 1
+   },
+   "100202": {
+    "positive": 1,
+    "boundary": 1
+   },
+   "100211": {
+    "positive": 1,
+    "negative": 1
+   },
+   "100212": {
+    "positive": 1,
+    "negative": 1
+   }
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+  "dashboard": "sentinelops-executive-overview",
+  "from": "'2026-12-23T21:34:10.121Z'",
+  "to": "'2026-12-23T21:39:29.727Z'",
+  "appState": "",
+  "finalState": {
+    "panels": 12,
+    "done": 0,
+    "loading": 1,
+    "url": "/app/dashboards"
+  },
+  "panels": [
+    {
+      "title": "Dashboard panel: Telemetry events\nTelemetry events",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Telemetry events Telemetry events 1,577 events, level < 5"
+    },
+    {
+      "title": "Dashboard panel: Security alerts\nSecurity alerts",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Security alerts Security alerts 107 alerts, level >= 5"
+    },
+    {
+      "title": "Dashboard panel: High + critical alerts\nHigh + critical alerts",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: High + critical alerts High + critical alerts 29 alerts, level >= 8"
+    },
+    {
+      "title": "Dashboard panel: CTI matches\nCTI matches",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: CTI matches CTI matches 11 IoC list hits"
+    },
+    {
+      "title": "Dashboard panel: Correlation alerts R1-R5\nCorrelation alerts R1-R5",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Correlation alerts R1-R5 Correlation alerts R1-R5 11 correlated alerts"
+    },
+    {
+      "title": "Dashboard panel: Endpoints active\nEndpoints active",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Endpoints active Endpoints active 0 agents active in range"
+    },
+    {
+      "title": "Dashboard panel: Alert volume over time by severity\nAlert volume over time by severity",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Alert volume over time by severity Alert volume over time by severity Alerts 0 5 10 15 20 25 21:34:30 21:35:00 21:35:30 21:36:00 21:36:30 21:37:00 21:37:30 21:38:00 21:38:30 21:39:00 timestamp per 5 seconds Medium (5-7) High (8-11) Critical (1"
+    },
+    {
+      "title": "Dashboard panel: Severity distribution\nSeverity distribution",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Severity distribution Severity distribution Medium (5-7) (72.9%) High (8-11) (24.3%) Critical (12+) (2.8%) Medium (5-7) High (8-11) Critical (12+)"
+    },
+    {
+      "title": "Dashboard panel: Observed MITRE ATT&CK techniques (alerts)\nObserved MITRE ATT&CK techniques (alerts)",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Observed MITRE ATT&CK techniques (alerts) Observed MITRE ATT&CK techniques (alerts) rule.mitre.technique: Descending Account Manipulation Data Destruction File Deletion Stored Data Manipulation Local Account Local Accounts Valid Accounts Disab"
+    },
+    {
+      "title": "Dashboard panel: Top detection rules\nTop detection rules",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Top detection rules Top detection rules rule.id: Descending rule.description: Descending Count 100014 Row: 1, Column: 1: Audit: identity or privilege configuration modified (identity) by /usr/sbin/useradd Row: 1, Column: 2: 8 Row: 1, Column: 3"
+    },
+    {
+      "title": "Dashboard panel: How to read this dashboard\nHow to read this dashboard",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: How to read this dashboard How to read this dashboard Telemetry (level < 5): collected context, searchable but not an alert. Security alert (level >= 5): rule fired. Medium 5-7, High 8-11, Critical 12+. CTI match: alert caused by an IoC list h"
+    },
+    {
+      "title": "Dashboard panel: Latest high and critical alerts\nLatest high and critical alerts",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Latest high and critical alerts Latest high and critical alerts 1–29 of 29 1 Time rule.level rule.id agent.name rule.description data.srcip data.dstuser Dec 23, 2026 @ 21:38:55.414 10 100211 web-lnx01 SentinelOps CTI [LAB indicator]: web reque"
+    }
+  ]
+}

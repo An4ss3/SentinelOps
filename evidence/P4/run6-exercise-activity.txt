@@ -1,0 +1,8 @@
+INFO incident=INC-2026-0001
+MARK 1798062574052 BASELINE-END
+INFO demo_mode=off rules_before=0
+INFO negctrl_http=200
+MARK 1798062574219 NEGCTRL-trigger
+INFO negctrl_rules_after=0
+MARK 1798062588292 MODE-ON
+client_loop: send disconnect: Connection reset

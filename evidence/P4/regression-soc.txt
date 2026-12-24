@@ -1,0 +1,14 @@
+{"summary": {"total": 28, "passed": 28, "failed": 0}}
+
+{"component": "sentinelops-cti", "digest": "d75bbe71eafee8db", "event": "lists_unchanged", "ts": "2026-12-23T21:40:48Z"}
+{"component": "sentinelops-cti", "cross_source_overlap": 0, "dry_run": false, "duration_s": 4.33, "event": "run_done", "expired": 0, "overall": "degraded", "rc": 0, "sources": {"feodo": "fresh", "ipsum": "fresh", "otx": 
+wazuh-manager active
+wazuh-indexer active
+wazuh-dashboard active
+filebeat active
+sentinelops-cti.timer active
+   ID: 000, Name: soc-wazuh (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: web-lnx01, IP: any, Active
+indexer yellow active_primary 29 unassigned 3
+Mem:            7944        5629        1081          11        1233        2039
+/dev/sda1        50G  6.3G   44G  13% /

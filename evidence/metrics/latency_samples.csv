@@ -1,0 +1,74 @@
+population,run,check,latency_ms
+P3 e2e final,P3,R1 brute force then success (synthetic replay via journald),1717
+P3 e2e final,P3,R2 new account authenticated,2120
+P3 e2e final,P3,R3 privileged group change then sudo,2073
+P3 e2e final,P3,R4 sudo failures then success,683
+P3 e2e final,P3,R5 modification burst,1010
+P3 e2e final,P3,R5 creation burst,994
+P3 e2e final,P3,CTI lab IP in nginx access log,304
+P3 e2e final,P3,CTI lab domain in DNS query,277
+P3 e2e final,P3,CTI lab SHA256 in FIM event,3
+P3 e2e final,P3,CTI external feed IP (synthetic sshd replay),254
+P4 exercise,run1,NC CTI IP (lab),1909
+P4 exercise,run1,S2 R2 compte créé,441
+P4 exercise,run1,S3 R3 groupe privilégié,400
+P4 exercise,run1,S4 R4 sudo,1677
+P4 exercise,run1,S5 CTI IP (lab),433
+P4 exercise,run1,S5 blocage,2421
+P4 exercise,run1,S6 CTI domaine (lab),1361
+P4 exercise,run1,S7 CTI hash (lab),18
+P4 exercise,run1,S7 R5 créations,-1
+P4 exercise,run1,S7 R5 modifications,11
+P4 exercise,run2,NC CTI IP (lab),1410
+P4 exercise,run2,S1 R1b (rejeu SSH),880
+P4 exercise,run2,S2 R2 compte créé,564
+P4 exercise,run2,S3 R3 groupe privilégié,490
+P4 exercise,run2,S4 R4 sudo,1632
+P4 exercise,run2,S5 CTI IP (lab),1336
+P4 exercise,run2,S5 blocage,3411
+P4 exercise,run2,S6 CTI domaine (lab),631
+P4 exercise,run2,S7 CTI hash (lab),10
+P4 exercise,run2,S7 R5 créations,-9
+P4 exercise,run2,S7 R5 modifications,256
+P4 exercise,run3,NC CTI IP (lab),1409
+P4 exercise,run3,S2 R2 compte créé,2218
+P4 exercise,run3,S3 R3 groupe privilégié,2178
+P4 exercise,run3,S4 R4 sudo,1584
+P4 exercise,run3,S5 CTI IP (lab),39
+P4 exercise,run3,S5 blocage,2060
+P4 exercise,run3,S6 CTI domaine (lab),1244
+P4 exercise,run3,S7 CTI hash (lab),12
+P4 exercise,run3,S7 R5 créations,-24
+P4 exercise,run3,S7 R5 modifications,-14
+P4 exercise,run4,NC CTI IP (lab),1549
+P4 exercise,run4,S1 R1b (rejeu SSH),128
+P4 exercise,run4,S2 R2 compte créé,33
+P4 exercise,run4,S4 R4 sudo,1459
+P4 exercise,run4,S5 CTI IP (lab),53
+P4 exercise,run4,S5 blocage,2033
+P4 exercise,run4,S6 CTI domaine (lab),1265
+P4 exercise,run4,S7 CTI hash (lab),10
+P4 exercise,run4,S7 R5 créations,-14
+P4 exercise,run4,S7 R5 modifications,-14
+P4 exercise,run5,NC CTI IP (lab),234
+P4 exercise,run5,S1 R1b (rejeu SSH),1218
+P4 exercise,run5,S2 R2 compte créé,1140
+P4 exercise,run5,S3 R3 groupe privilégié,1018
+P4 exercise,run5,S4 R4 sudo,1548
+P4 exercise,run5,S5 CTI IP (lab),161
+P4 exercise,run5,S5 blocage,261
+P4 exercise,run5,S6 CTI domaine (lab),1450
+P4 exercise,run5,S7 CTI hash (lab),10
+P4 exercise,run5,S7 R5 créations,-13
+P4 exercise,run5,S7 R5 modifications,-9
+P4 exercise,run7,NC CTI IP (lab),1196
+P4 exercise,run7,S1 R1b (rejeu SSH),2303
+P4 exercise,run7,S2 R2 compte créé,1298
+P4 exercise,run7,S3 R3 groupe privilégié,1143
+P4 exercise,run7,S4 R4 sudo,840
+P4 exercise,run7,S5 CTI IP (lab),1528
+P4 exercise,run7,S5 blocage,3619
+P4 exercise,run7,S6 CTI domaine (lab),787
+P4 exercise,run7,S7 CTI hash (lab),17
+P4 exercise,run7,S7 R5 créations,986
+P4 exercise,run7,S7 R5 modifications,-11

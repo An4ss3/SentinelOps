@@ -1,0 +1,13 @@
+ls: cannot access '/etc/wazuh-indexer/jvm.options': Permission denied
+indexer restart rc=0 in 13 s
+health=yellow after 18 s
+Xmx2g
+wazuh-manager active
+wazuh-indexer active
+wazuh-dashboard active
+filebeat active
+dashboard 200
+1
+   ID: 001, Name: web-lnx01, IP: any, Active
+Mem:            7944        3484        3331          10        1128        4179
+VmRSS:	    8340 kB

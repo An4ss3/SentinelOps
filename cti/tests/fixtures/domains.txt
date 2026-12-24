@@ -1,0 +1,6 @@
+# plain-list fixture (reserved example domains, never contacted)
+phish.example.net
+login.example.org
+Phish.Example.NET
+not a domain
+xn--80ak6aa92e.xn--p1ai

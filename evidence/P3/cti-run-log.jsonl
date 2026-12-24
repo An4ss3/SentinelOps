@@ -1,4 +1,4 @@
-﻿{"component": "sentinelops-cti", "detail": "<urlopen error [Errno -2] Name or service not known>", "error": "URLError", "event": "fetch_failed", "source": "ipsum", "ts": "2026-12-23T19:35:49Z"}
+{"component": "sentinelops-cti", "detail": "<urlopen error [Errno -2] Name or service not known>", "error": "URLError", "event": "fetch_failed", "source": "ipsum", "ts": "2026-12-23T19:35:49Z"}
 {"component": "sentinelops-cti", "detail": "<urlopen error [Errno -2] Name or service not known>", "error": "URLError", "event": "fetch_failed", "source": "feodo", "ts": "2026-12-23T19:36:04Z"}
 {"component": "sentinelops-cti", "event": "source_skipped", "reason": "missing API key", "source": "otx", "ts": "2026-12-23T19:36:04Z"}
 {"component": "sentinelops-cti", "digest": "0f1582d1121b1db1", "event": "lists_written", "reload": "skipped (apply.mode=none)", "ts": "2026-12-23T19:36:04Z"}

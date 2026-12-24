@@ -1,0 +1,7 @@
+run,rule_installed,http_during_block,http_after_release,block_poll_latency_s,release_wait_after_S7_s,block_decision_after_request_s,block_duration_s,admin_ssh_fresh_connection_ms
+run1,1,000,200,2.0,109.0,-0.5,121.0,
+run2,1,000,200,2.0,108.0,1.4,120.0,
+run3,1,000,200,2.0,109.0,-0.1,121.0,
+run4,1,000,200,2.0,109.0,-0.3,121.0,
+run5,1,000,200,2.0,109.0,-0.2,121.0,
+run7,1,000,200,2.0,112.0,0.7,122.0,256

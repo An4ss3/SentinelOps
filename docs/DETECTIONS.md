@@ -1,6 +1,6 @@
 # Detection engineering (P3)
 
-Rules: `wazuh/rules/9110-sentinelops-correlation_rules.xml` (correlation), `9120-sentinelops-cti_rules.xml` (CTI, separate).
+Rules: `wazuh/rules/9125-sentinelops-correlation_rules.xml` (correlation), `9120-sentinelops-cti_rules.xml` (CTI, separate).
 Decoder: `wazuh/decoders/9101-sentinelops-usermod_decoders.xml`. Tests: `wazuh/tests/correlation-cases.json` (logtest replay), `infra/validate/p3-e2e-activity.sh` + `validate-p3.py` (end-to-end). Run all: `Deploy-Lab.ps1 -Step ValidateP3`.
 
 ## Correlation rules and MITRE ATT&CK coverage
@@ -12,9 +12,12 @@ Decoder: `wazuh/decoders/9101-sentinelops-usermod_decoders.xml`. Tests: `wazuh/t
 | 100102 (R3) | Account added to privileged group runs sudo | account (`srcuser`, see decoder) | 2947 (sudo/admin/wheel/adm/root) then 5402/5403, 900 s (ignore 300 s) | 11 | T1098 Account Manipulation, T1548.003 Sudo and Sudo Caching |
 | 100103 (R4) | Repeated sudo password failures then success | `srcuser` | 3 × 5401 then 5402/5403, 300 s (ignore 60 s) | 12 | T1110.001, T1548.003 |
 | 100104 (R5) | Burst of modifications of monitored files | agent (`same_location`) | 10 × 550 in 60 s (ignore 300 s) | 10 | T1486 Data Encrypted for Impact, T1565.001 Stored Data Manipulation |
-| 100106 (R5b) | Burst of new files in monitored paths | agent | 10 × 554 in 60 s (ignore 300 s) | 10 | T1486, T1105 Ingress Tool Transfer |
+| 100106 (R5b) | Burst of new files in monitored paths | agent | 10 × 554 in 60 s (ignore 300 s) | 10 | T1486 (P4.5: T1105 removed, mass file creation does not support it) |
+| 100107 / 100108 (R1b, P4) | SSH login after ≥ 5 SSH events from a source on the lab / external IoC list | `srcip` | 5 × 100210 (or 100200) then "Accepted", 300 s (ignore 60 s) | 13 | T1110.001, T1078 |
 
 R5 is split in two rules because only `if_matched_sid` (single ID) works for these chains (below).
+
+CTI match rules (100200-100213) and containment records (100230-100234) carry no MITRE technique since P4.5. An indicator match is context, not observed behaviour, and the containment action is defensive ([TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) A2).
 
 ## Engineering notes (verified on Wazuh 4.14.12 with `wazuh-logtest`)
 
@@ -24,6 +27,15 @@ R5 is split in two rules because only `if_matched_sid` (single ID) works for the
 - Child-rule precedence does not follow file order. When R3 (level 12 at the time) and R4 (level 10) both matched, R3 won, and an R3 still inside its `ignore` window also hid R4. R4 is now level 12 and R3 level 11, covered by test `R4-precedence-after-R3-context`. If the brute-forced account was just created, R2 can take precedence over R1. Both are true positives.
 - Adaptations from the candidate list: R1 counts only failures on valid accounts (5760). Invalid-user attempts (5710) are a separate stock rule and can't be combined without `if_matched_group`. R5 is split into modification and creation bursts.
 - No native rule is duplicated. Stock 40112 needs a prior brute-force alert (≥ 8 failures in 120 s). Stock 5404 has no success condition. 5902 and 2947 are single events.
+
+- **P4 findings (exercise INC-2026-0001):**
+  - When the attacking source is on an IoC list, the CTI rules (100200/100210) claim every SSH failure, so R1 never counts. R1b (100107/100108) closes that gap.
+  - R1b must be defined last in the file. Defined before R2, it lost the success event to R2. A direct child of 5715 with a list lookup lost against the CTI rule.
+  - analysisd decodes and matches in parallel threads. Events shipped in the same batch, or within about 10 ms of each other, can be correlated out of order:
+    - run 3: the SSH success was evaluated before the 5th failure;
+    - run 4: `sudo` arrived 11 ms after `usermod`, and R3 was missed.
+  - The replay therefore leaves ≥ 2–5 s between correlated steps. Human-paced attacks are not affected, but scripted bursts faster than about 10 ms can evade `if_matched_sid` correlation. This is a documented limit.
+- Correlation rules are now in `9125-sentinelops-correlation_rules.xml`, loaded after the CTI rules (`9120`) that R1b depends on.
 
 ## False-positive considerations
 

@@ -5,7 +5,7 @@ feeds (HTTPS) ─► sentinelops_cti.py ─► cache (last-known-good) ─► va
                                                                                         │
           lab-indicators.json (separate) ──────────────────────────────────────────────►│
                                                                                         ▼
-        /var/ossec/etc/lists/sentinelops/{ioc,lab}-{ip,domain,sha256} + ioc-meta.json (atomic write)
+        /var/ossec/etc/lists/sentinelops/{ioc,lab}-{ip,domain,sha256} + ioc-meta-{ip,domain,sha256}.json (atomic write)
                                                                                         │ digest changed?
                                           wazuh-analysisd -t (warnings = failure) ──► restart manager ──► health
                                                                     │ fail                     │ fail
@@ -21,10 +21,12 @@ Files: `cti/sentinelops_cti.py`, `cti/config/cti.json`, `cti/lab/`, `cti/integra
 |--------|------|--------|-----------|-----------------|--------|
 | IPsum (`stamparm/ipsum`, `ipsum.txt`) | IPv4 + number of blacklists | TSV | daily | Unlicense | active, score ≥ 3 kept |
 | abuse.ch Feodo Tracker (`ipblocklist.json`) | botnet C2 IPv4, malware, status, first seen | JSON | file last modified 2026-06-30, 5 entries | CC0 + abuse.ch ToU | active, stale/small |
+| Phishing Army (`phishing_army_blocklist.txt`) | phishing domains (aggregated from PhishTank, OpenPhish, CERT.PL, …) | one domain per line | every 4 h | no additional restriction on the generated feed; upstream terms apply (phishing.army/license) | active since P4.5, 148 298 domains |
+| romainmarcoux/malicious-hash (`full-hash-sha256-aa.txt`) | malware SHA256, ranked by number of reporting sources | one hash per line | hourly | MIT | active since P4.5, top 50 000 (`max_records`) |
 | AlienVault OTX (`/api/v1/pulses/subscribed`) | IPv4, domains, SHA256 | JSON (paged) | per pulse | free account ToS | connector ready, **API key missing** |
 | abuse.ch URLhaus / MalwareBazaar / ThreatFox exports | domains, hashes | — | — | now require Auth-Key (HTTP 410 without) | not used |
 
-Without OTX, the external domain and hash lists stay empty. Domain and hash matching is still shown end to end with the lab indicators.
+Since P4.5, external domains and hashes come from the two keyless sources above, so OTX is no longer needed for domain and hash coverage. It stays as an optional third source. Matching is shown live for an **external** domain: `amiprotected.it` is the harmless filtering-test domain that Phishing Army intentionally includes. A DNS query for it at the lab resolver raised 100202, enriched with `sources=phishingarmy` (`evidence/P4.5/targeted-validate.jsonl`). External hash matching is covered only by unit and replay tests, because the feed contains no harmless file. Lab IP, domain and hash fixtures remain separate and labeled.
 
 ## Behaviour
 
@@ -45,7 +47,7 @@ Without OTX, the external domain and hash lists stay empty. Domain and hash matc
   - After the restart, the job waits until all agents that were Active before are Active again.
   - If any of these checks fails, the previous lists are restored.
 - Logging: one JSON line per event goes to journald and to `/var/log/sentinelops/cti.log`, which logrotate keeps at 4 weekly files, 10 MB maximum.
-- Enrichment: the integration does a local lookup in `ioc-meta.json` and never contacts the indicator. It sends back type, value, sources, context (score, malware, pulse), collection time, expiry and the original alert ID.
+- Enrichment: the integration does a local lookup in `ioc-meta-<type>.json` (one file per type, loaded only for the matching type) and never contacts the indicator. It sends back type, value, sources, context (score, malware, pulse), collection time, expiry and the original alert ID.
 
 ## Operations
 

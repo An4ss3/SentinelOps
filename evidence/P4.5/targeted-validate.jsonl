@@ -1,0 +1,8 @@
+{"check": "T1 live external-feed domain match (100202, amiprotected.it)", "result": "PASS", "latency_ms": 450}
+{"check": "T1 enrichment: source phishingarmy, lab=false", "result": "PASS", "sources": "phishingarmy", "expires": "2026-12-25T16:20:48Z"}
+{"check": "T2-lab-ip: match 100211 + per-type enrichment (ip)", "result": "PASS", "latency_ms": 1043}
+{"check": "T3-lab-domain: match 100212 + per-type enrichment (domain)", "result": "PASS", "latency_ms": 17}
+{"check": "T4-lab-hash: match 100213 + per-type enrichment (sha256)", "result": "PASS", "latency_ms": 7}
+{"check": "T2 containment stays inactive (demonstration mode off -> skipped)", "result": "PASS"}
+{"check": "T5 R5b fires with corrected description and MITRE (T1486 only)", "result": "PASS", "description": "SentinelOps R5: burst of new files in monitored paths (10 in 60 s), last: /srv/lab/p45/f-10.txt", "mitre": ["T1486"]}
+{"summary": {"checks": 7, "failed": 0}}

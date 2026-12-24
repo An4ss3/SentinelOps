@@ -69,7 +69,7 @@ Outstanding: Windows registry monitoring (PDF Axe 1) requires WIN-SRV01 (Sysmon 
 
 ## Response (P4)
 
-- Response (P4, planned): three playbooks; optional `firewall-drop` active response with 600 s timeout.
+- Response (P4, implemented): dashboards [DASHBOARDS.md](DASHBOARDS.md); playbooks [playbooks/](playbooks/); reversible containment [CONTAINMENT.md](CONTAINMENT.md) (custom active response `sentinelops-contain`, lab indicators only, 120 s); exercise [EXERCISE.md](EXERCISE.md).
 
 ## Resources
 

@@ -1,0 +1,7 @@
+# logtest: containment record (no mitre field expected), external feed domain amiprotected.it (100202, no mitre), validate-p2.sh with stdin credentials
+id: '100230'
+description: 'SentinelOps containment: inbound traffic from lab indicator 10.10.10.66 blocked (rule 100211)'
+id: '100202'
+yellow nodes=1 unassigned=3
+https://127.0.0.1/app/login -> HTTP 200
+auth success (ssh) 36 / FIM (syscheck) 24 / DNS query (dnsmasq) 1750 (last 120 min, agent web-lnx01)

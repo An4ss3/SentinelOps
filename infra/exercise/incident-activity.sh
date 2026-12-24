@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# SentinelOps incident exercise INC-2026-0001 - activity executed on WEB-LNX01 as user "sentinel" (sudo).
+# Harmless and reversible. Evidence classes (see docs/EXERCISE.md):
+#   REPLAY  = synthetic journald lines (logger) because credential attacks are not run
+#   LAB     = laboratory indicators (10.10.10.66 alias on lo, c2-test.sentinelops.invalid, hash of a benign file)
+#   GENUINE = real local actions (account, group, sudo, files, HTTP, DNS)
+# Prints "MARK <epoch_ms> <step>" and "INFO key=value" lines consumed by infra/exercise/validate-exercise.py.
+set -uo pipefail
+INC="INC-2026-0001"; ACC=inc0001; LABIP=10.10.10.66; LABDOM=c2-test.sentinelops.invalid
+DIR=/srv/lab/inc0001; SAMPLE="$HOME/sentinelops/cti/lab/lab-ioc-sample.txt"; BIN=/var/ossec/active-response/bin/sentinelops-contain
+RELEASE_WAIT="${RELEASE_WAIT:-200}"
+mark() { echo "MARK $(date +%s%3N) $1"; }
+info() { echo "INFO $*"; }
+PW="$(openssl rand -hex 12)"
+cleanup() { sudo userdel -r "$ACC" >/dev/null 2>&1 || true; sudo ip addr del "$LABIP/32" dev lo 2>/dev/null || true; sudo rm -rf "$DIR"; }
+trap 'sudo sentinelops-contain-mode disable >/dev/null 2>&1 || true; cleanup' EXIT
+cleanup
+http_from_lab() { curl -s -o /dev/null -m 5 --interface "$LABIP" -w '%{http_code}' http://10.10.10.20/ 2>/dev/null; }
+
+info "incident=$INC"
+mark BASELINE-END
+sudo ip addr add "$LABIP/32" dev lo
+
+# ---- Negative control: demonstration mode OFF -> the trigger alert fires but containment must only log "skipped"
+sudo sentinelops-contain-mode disable >/dev/null
+info "demo_mode=off rules_before=$(sudo iptables -S INPUT | grep -c SENTINELOPS-CONTAIN)"
+info "negctrl_http=$(http_from_lab)"; mark NEGCTRL-trigger; T_NEG=$(date +%s)
+sleep 14
+info "negctrl_rules_after=$(sudo iptables -S INPUT | grep -c SENTINELOPS-CONTAIN)"
+# no lab-IP request here: its alert would reach the agent after demonstration mode is switched on (run 5 race)
+
+sudo sentinelops-contain-mode enable >/dev/null; mark MODE-ON
+
+# ---- S1 credential access (REPLAY): 5 failures + successful login on the admin account "sentinel" from the lab IoC address
+for i in 1 2 3 4 5; do logger -t sshd --id=$$ -p auth.info "Failed password for sentinel from $LABIP port 40001 ssh2"; done
+# >= 5 s gap: analysisd decodes in parallel threads, so lines shipped in the same batch can be processed out of order
+# (observed in INC-2026-0001 run 3: the success was correlated before the 5th failure)
+sleep 5
+logger -t sshd --id=$$ -p auth.info "Accepted password for sentinel from $LABIP port 40002 ssh2"; mark S1-bruteforce-success
+sleep 4
+# ---- S2 persistence (GENUINE): backdoor account created by the "attacker" (admin session), then used
+sudo useradd -m -s /bin/bash "$ACC"; printf '%s:%s\n' "$ACC" "$PW" | sudo chpasswd; mark S2-account-created
+sleep 2
+sudo su - "$ACC" -c true; mark S2-account-used
+# ---- S3 privilege escalation (GENUINE): add to sudo, run a command with sudo
+sudo usermod -aG sudo "$ACC"; mark S3-group-change
+sleep 2   # correlation needs the parent event committed first (run 4: sudo 11 ms after usermod was not correlated)
+printf '%s\n' "$PW" | sudo -u "$ACC" sudo -S -k -p '' /usr/bin/id >/dev/null; mark S3-sudo
+# ---- S4 sudo password failures then success (GENUINE)
+for i in 1 2 3; do printf 'wrong-%s\n' "$i" | sudo -u "$ACC" sudo -S -k -p '' /usr/bin/true 2>/dev/null || true; done
+sleep 2
+printf '%s\n' "$PW" | sudo -u "$ACC" sudo -S -k -p '' /usr/bin/id >/dev/null; mark S4-sudo-after-failures
+
+# ---- S5 C2 web request from the lab IoC address (GENUINE HTTP, LAB indicator) -> CTI match + containment
+# execd schedules a reversal for every add, including the skipped negative control: wait until it has expired so
+# that it cannot release the real block early (timeout 120 s)
+while [ $(( $(date +%s) - T_NEG )) -lt 135 ]; do sleep 2; done
+info "s5_http_before=$(http_from_lab)"; mark S5-lab-ip-request
+t0=$(date +%s)
+for i in $(seq 1 30); do sleep 2; sudo iptables -S INPUT | grep -q SENTINELOPS-CONTAIN && break; done
+info "block_latency_s=$(( $(date +%s) - t0 ))"
+info "rule_installed=$(sudo iptables -S INPUT | grep -c SENTINELOPS-CONTAIN) http_during_block=$(http_from_lab)"; mark S5-blocked-check
+# administrator access during the block is verified by the host with a fresh SSH connection (Invoke-Exercise.ps1)
+# duplicate protection exercised on the script itself while the block is active
+sudo bash -c "printf '%s\n%s\n' '{\"version\":1,\"command\":\"add\",\"parameters\":{\"alert\":{\"rule\":{\"id\":\"100211\"},\"data\":{\"srcip\":\"$LABIP\"}}}}' '{\"command\":\"continue\"}' | $BIN" >/dev/null 2>&1
+info "rules_after_duplicate_attempt=$(sudo iptables -S INPUT | grep -c SENTINELOPS-CONTAIN)"
+
+# ---- S6 DNS to the lab C2 domain (GENUINE query, LAB indicator, queried at dnsmasq; .invalid never resolves)
+dig +time=2 +tries=1 @127.0.0.1 "$LABDOM" >/dev/null || true; mark S6-lab-domain
+
+# ---- S7 payload (LAB hash) and ransomware-like mass file activity (GENUINE file writes in a lab path)
+sudo install -d -m 0750 "$DIR"
+sudo install -m 0640 "$SAMPLE" "$DIR/payload.txt"; mark S7-payload-hash
+for i in $(seq 1 12); do echo "document $i" | sudo tee "$DIR/doc-$i.txt" >/dev/null; done; mark S7-mass-create
+sleep 6
+for i in $(seq 1 12); do echo "ENCRYPTED-SIMULATION $i" | sudo tee "$DIR/doc-$i.txt" >/dev/null; done; mark S7-mass-modify
+
+# ---- Wait for automatic reversal of the block
+t1=$(date +%s); released=0
+while [ $(( $(date +%s) - t1 )) -lt "$RELEASE_WAIT" ]; do
+  if ! sudo iptables -S INPUT | grep -q SENTINELOPS-CONTAIN; then released=1; break; fi; sleep 3
+done
+mark S8-release-observed
+# demonstration mode off BEFORE the connectivity probe, otherwise the probe (a lab-IoC request) is blocked again
+sudo sentinelops-contain-mode disable >/dev/null
+info "released=$released release_wait_s=$(( $(date +%s) - t1 )) http_after_release=$(http_from_lab)"
+
+# ---- Recovery: remove the abused account, files and demonstration mode; verify
+sleep 5
+sudo sentinelops-contain-mode disable >/dev/null; cleanup; mark S9-recovery
+info "recovery rules=$(sudo iptables -S INPUT | grep -c SENTINELOPS-CONTAIN) account_present=$(id -u $ACC >/dev/null 2>&1 && echo yes || echo no) dir_present=$([ -d $DIR ] && echo yes || echo no) alias_present=$(ip -4 addr show lo | grep -c $LABIP)"
+echo "incident exercise activity done"

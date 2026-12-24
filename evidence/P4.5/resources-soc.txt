@@ -1,0 +1,16 @@
+{"component": "sentinelops-cti", "digest": "8bc7f5ffc0fcf055", "event": "lists_unchanged", "ts": "2026-12-24T16:32:04Z"}
+{"component": "sentinelops-cti", "cross_source_overlap": 0, "dry_run": false, "duration_s": 8.81, "event": "run_done", "expired": 0, "overall": "degraded", "rc": 0, "sources": {"feodo": "fresh", "ipsum": "fresh", "malhash": "fresh", "otx": "skipped", "phishingarmy": "fresh"}, "totals": {"domain": 148298, "ip": 25241, "sha256": 5
+Fri 2026-12-25 04:38:00 UTC 12h left Wed 2026-12-23 19:38:01 UTC 20h ago sentinelops-cti.t
+wazuh-manager active
+wazuh-indexer active
+wazuh-dashboard active
+filebeat active
+   ID: 000, Name: soc-wazuh (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: web-lnx01, IP: any, Active
+               total        used        free      shared  buff/cache   available
+Mem:            7944        5489        1323          11        1131        2180
+/dev/sda1        50G  6.4G   44G  13% /
+70M	/var/lib/sentinelops/cti 52M	/var/ossec/etc/lists/sentinelops 
+node 209 MB
+java 4633 MB
+wazuh-analysisd 82 MB

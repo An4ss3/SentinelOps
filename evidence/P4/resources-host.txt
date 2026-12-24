@@ -1,0 +1,4 @@
+Host RAM available MB: 496 C: free 43,3 GB
+vmware-vmx WS=3257 MB
+vmware-vmx WS=230 MB
+VM folder 31,0 GB

@@ -34,7 +34,9 @@ printf '%s\n' "$PW" | sudo -u "$U" sudo -S -k -p '' /usr/bin/id >/dev/null; mark
 # R1 replay (synthetic, via journald): 5 password failures then success from replay IP 10.10.10.77
 # account "sentinel" (not the new account, otherwise R2 legitimately takes precedence on the success event)
 for i in 1 2 3 4 5; do logger -t sshd --id=$$ -p auth.info "Failed password for sentinel from 10.10.10.77 port 40001 ssh2"; done
-sleep 1
+# >= 5 s gap: analysisd decodes in parallel threads, so lines shipped in the same batch can be processed out of order
+# (observed in INC-2026-0001 run 3: the success was correlated before the 5th failure)
+sleep 5
 logger -t sshd --id=$$ -p auth.info "Accepted password for sentinel from 10.10.10.77 port 40002 ssh2"; mark R1-replay-success
 
 # R5 negative: 5 new files quickly (below threshold)

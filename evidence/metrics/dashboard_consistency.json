@@ -1,0 +1,45 @@
+{
+ "window": [
+  "2026-12-22T00:00:00.000Z",
+  "2026-12-23T21:04:00.000Z"
+ ],
+ "kpis": [
+  {
+   "kpi": "Telemetry events",
+   "rendered": 12672,
+   "direct_query": 12672,
+   "equal": true
+  },
+  {
+   "kpi": "Security alerts",
+   "rendered": 809,
+   "direct_query": 809,
+   "equal": true
+  },
+  {
+   "kpi": "High + critical alerts",
+   "rendered": 124,
+   "direct_query": 124,
+   "equal": true
+  },
+  {
+   "kpi": "CTI matches",
+   "rendered": 33,
+   "direct_query": 33,
+   "equal": true
+  },
+  {
+   "kpi": "Correlation alerts R1-R5",
+   "rendered": 52,
+   "direct_query": 52,
+   "equal": true
+  },
+  {
+   "kpi": "Endpoints active",
+   "rendered": 1,
+   "direct_query": 1,
+   "equal": true
+  }
+ ],
+ "all_equal": true
+}

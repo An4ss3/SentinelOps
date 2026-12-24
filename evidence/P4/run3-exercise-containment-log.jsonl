@@ -1,0 +1,14 @@
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T21:16:43Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T21:16:43Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T21:16:43Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T21:16:43Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T21:16:43Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T21:16:43Z"}
+{"sentinelops_ar": {"action": "release", "ip": "10.10.10.66", "reason": "timeout reached, automatic reversal", "removed": 1, "rule_id": "100211"}, "ts": "2026-12-23T21:18:44Z"}
+{"sentinelops_ar": {"action": "block", "agent": "web-lnx01", "alert_id": "1798060725.13099644", "ip": "10.10.10.66", "reason": "lab indicator matched; temporary DROP of inbound traffic", "rule_id": "100211"}, "ts": "2026-12-23T21:18:45Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "iptables rule already present", "rule_id": "100211"}, "ts": "2026-12-23T21:18:52Z"}
+{"sentinelops_ar": {"action": "release", "ip": "10.10.10.66", "reason": "timeout reached, automatic reversal", "removed": 1, "rule_id": "100211"}, "ts": "2026-12-23T21:20:46Z"}
+{"sentinelops_ar": {"action": "release", "ip": "", "reason": "manual release of all SentinelOps rules (no SentinelOps rule present)", "rule_id": ""}, "ts": "2026-12-23T21:20:47Z"}
+{"sentinelops_ar": {"action": "skipped", "ip": "10.10.10.66", "reason": "demonstration mode is off", "rule_id": "100211"}, "ts": "2026-12-23T21:20:49Z"}
+{"sentinelops_ar": {"action": "release", "ip": "", "reason": "manual release of all SentinelOps rules (no SentinelOps rule present)", "rule_id": ""}, "ts": "2026-12-23T21:20:52Z"}
+{"sentinelops_ar": {"action": "release", "ip": "", "reason": "manual release of all SentinelOps rules (no SentinelOps rule present)", "rule_id": ""}, "ts": "2026-12-23T21:20:52Z"}

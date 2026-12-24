@@ -6,7 +6,8 @@ set -uo pipefail
 MIN="${1:-60}"
 PW="$(sed -n 's/^admin=//p' /etc/sentinelops/wazuh-passwords.txt)"
 ES="https://127.0.0.1:9200"
-q() { curl -sk -u "admin:$PW" -H 'Content-Type: application/json' "$ES/$1" ${2:+-d "$2"}; }
+# credentials passed on stdin (-K -), never visible in the process list
+q() { printf 'user = "admin:%s"\n' "$PW" | curl -sk -K - -H 'Content-Type: application/json' "$ES/$1" ${2:+-d "$2"}; }
 count() { # $1 label, $2 query_string
   local body n
   body="{\"query\":{\"bool\":{\"filter\":[{\"range\":{\"timestamp\":{\"gte\":\"now-${MIN}m\"}}},{\"query_string\":{\"query\":\"$2\"}}]}}}"

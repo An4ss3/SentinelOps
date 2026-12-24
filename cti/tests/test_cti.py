@@ -65,6 +65,8 @@ class TestValidation(Base):
         self.assertEqual(cti.validate("sha256", "abc")[1], "sha256_syntax")
         self.assertEqual(cti.validate("ip", "10.10.10.66", lab_cidrs=["10.10.10.0/24"])[0], "10.10.10.66")
         self.assertEqual(cti.validate("ip", "8.8.8.8", lab_cidrs=["10.10.10.0/24"])[1], "lab_ip_outside_lab_cidr")
+        self.assertEqual(cti.validate("domain", "xn--80ak6aa92e.xn--p1ai")[0], "xn--80ak6aa92e.xn--p1ai")  # punycode TLD
+        self.assertEqual(cti.validate("domain", "bad_label.example.com")[1], "domain_syntax")
 
 
 class TestIngestion(Base):
@@ -81,7 +83,7 @@ class TestIngestion(Base):
         self.assertEqual(stats["sources"]["otx"]["status"], "skipped")
         lines = files["ioc-ip"].decode().splitlines()
         self.assertEqual(lines, ["1.1.1.1:ipsum", "149.112.112.112:feodo", "9.9.9.9:feodo+ipsum"])
-        meta = json.loads(files["ioc-meta.json"])
+        meta = json.loads(files["ioc-meta-ip.json"])
         self.assertEqual(meta["ip|9.9.9.9"]["context"]["feodo"]["malware"], "Emotet")
         self.assertEqual(meta["ip|9.9.9.9"]["context"]["ipsum"]["score"], 7)
         self.assertTrue(meta["ip|9.9.9.9"]["expires"] > meta["ip|9.9.9.9"]["collected"])
@@ -91,8 +93,9 @@ class TestIngestion(Base):
         self.assertEqual(files["lab-ip"].decode(), "10.10.10.66:lab\n")
         self.assertIn(b"c2-test.sentinelops.invalid:lab", files["lab-domain"])
         self.assertNotIn(b"10.10.10.66", files["ioc-ip"])
-        meta = json.loads(files["ioc-meta.json"])
+        meta = json.loads(files["ioc-meta-ip.json"])
         self.assertTrue(meta["ip|10.10.10.66"]["lab"])
+        self.assertIn("domain|c2-test.sentinelops.invalid", json.loads(files["ioc-meta-domain.json"]))
 
     def test_otx_parser(self):
         recs = list(cti.parse_otx((FIX / "otx.json").read_bytes(), {}))
@@ -104,16 +107,32 @@ class TestIngestion(Base):
         self.assertEqual(sum(1 for _, v in valid if v is None), 2)      # 'zz' hash and '-bad-.com'
         self.assertEqual(len(recs), 6)                                 # URL type ignored
 
+    def test_plain_list_sources_rank_limit_and_metadata(self):
+        self.cfg["sources"] += [
+            {"name": "plaindom", "format": "plain", "ioc_type": "domain", "url": (FIX / "domains.txt").as_uri(), "ttl_h": 24},
+            {"name": "plainhash", "format": "plain", "ioc_type": "sha256", "url": (FIX / "sha256.txt").as_uri(),
+             "max_records": 2, "ttl_h": 48}]
+        stats, files, rc = self.run_once()
+        d, h = stats["sources"]["plaindom"], stats["sources"]["plainhash"]
+        self.assertEqual((d["retrieved"], d["accepted"], d["rejected"], d["duplicates"]), (5, 3, 1, 1))
+        self.assertEqual((h["retrieved"], h["accepted"], h["below_threshold"]), (3, 2, 1))   # rank limit 2
+        self.assertIn(b"phish.example.net:plaindom", files["ioc-domain"])
+        self.assertNotIn(b"c" * 64, files["ioc-sha256"])                                       # 3rd ranked entry dropped
+        meta = json.loads(files["ioc-meta-sha256.json"])
+        self.assertEqual(meta["sha256|" + "a" * 64]["sources"], "plainhash")
+        self.assertNotIn("context", meta["sha256|" + "a" * 64])                               # empty context omitted
+        self.assertNotIn("ioc-meta.json", files)
+
     def test_idempotent_second_run(self):
         self.run_once()
-        before = {p.name: p.read_bytes() for p in (self.tmp / "lists").iterdir() if p.name != "ioc-meta.json"}
+        before = {p.name: p.read_bytes() for p in (self.tmp / "lists").iterdir() if not p.name.startswith("ioc-meta")}
         real_now = cti.utcnow
         cti.utcnow = lambda: real_now() + timedelta(hours=1)   # later run: new collection timestamps
         try:
             _, _, rc = self.run_once()
         finally:
             cti.utcnow = real_now
-        after = {p.name: p.read_bytes() for p in (self.tmp / "lists").iterdir() if p.name != "ioc-meta.json"}
+        after = {p.name: p.read_bytes() for p in (self.tmp / "lists").iterdir() if not p.name.startswith("ioc-meta")}
         self.assertEqual(rc, 0)
         self.assertEqual(before, after)
         self.assertIn("lists_unchanged", [e for e, _ in self.log.events])

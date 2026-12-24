@@ -4,7 +4,8 @@
 Usage (root, on SOC-WAZUH): python3 run_logtest.py cases.json [--only PREFIX]
 Each case: {"id", "rule", "kind": positive|negative|boundary, "events": ["prog[pid]: message", ...],
             "expect": "<rule id>" | "expect_not": "<rule id>"}
-Placeholders: {FEED_IP} -> first IP of etc/lists/sentinelops/ioc-ip (matching test without network access).
+Placeholders: {FEED_IP} / {FEED_DOMAIN} -> first entry of etc/lists/sentinelops/ioc-ip / ioc-domain (live external
+feed values, matched in replay only: the indicator is never contacted).
 Correlation uses logtest session state; event timestamps are the replay time (temporal windows are tested
 end-to-end instead, see docs/DETECTIONS.md).
 """
@@ -20,8 +21,8 @@ LOGTEST = "/var/ossec/bin/wazuh-logtest"
 PREFIX = "Dec 23 10:00:00 web-lnx01 "
 
 
-def feed_ip() -> str:
-    with open("/var/ossec/etc/lists/sentinelops/ioc-ip", encoding="utf-8") as fh:
+def feed_value(kind: str) -> str:
+    with open(f"/var/ossec/etc/lists/sentinelops/ioc-{kind}", encoding="utf-8") as fh:
         return fh.readline().split(":", 1)[0].strip('"')
 
 
@@ -48,9 +49,10 @@ def main() -> int:
         if not c["id"].startswith(only):
             continue
         events = c["events"]
-        if any("{FEED_IP}" in e for e in events):
-            subst.setdefault("FEED_IP", feed_ip())
-            events = [e.replace("{FEED_IP}", subst["FEED_IP"]) for e in events]
+        for ph, kind in (("FEED_IP", "ip"), ("FEED_DOMAIN", "domain")):
+            if any("{" + ph + "}" in e for e in events):
+                subst.setdefault(ph, feed_value(kind))
+                events = [e.replace("{" + ph + "}", subst[ph]) for e in events]
         ids = replay(events)
         last = ids[-1] if len(ids) == len(events) else None
         ok = (last == c["expect"]) if "expect" in c else (last is not None and last != c["expect_not"])

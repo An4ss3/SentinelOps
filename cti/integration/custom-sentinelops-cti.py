@@ -2,7 +2,7 @@
 """Wazuh integratord script: enrich SentinelOps CTI match alerts with indicator metadata.
 
 Called by integratord as: custom-sentinelops-cti <alert_file> [api_key] [hook_url].
-Reads ioc-meta.json written by sentinelops_cti.py (local lookup only; never contacts the indicator) and sends a
+Reads ioc-meta-<type>.json written by sentinelops_cti.py (local lookup only; never contacts the indicator) and sends a
 JSON event "integration=sentinelops-cti" back to the manager queue (rules 100220/100221).
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import socket
 import sys
 from typing import Any, Dict, Optional, Tuple
 
-META = "/var/ossec/etc/lists/sentinelops/ioc-meta.json"
+META = "/var/ossec/etc/lists/sentinelops/ioc-meta-{}.json"  # one file per indicator type
 QUEUE = "/var/ossec/queue/sockets/queue"
 
 
@@ -43,7 +43,8 @@ def build(alert: Dict[str, Any], meta: Dict[str, Any]) -> Dict[str, Any]:
                            "alert_id": alert.get("id", ""), "rule_id": alert.get("rule", {}).get("id", ""),
                            "agent": alert.get("agent", {}).get("name", "")}
     if entry:
-        cti.update({"sources": entry["sources"], "lab": entry["lab"], "context": context_text(entry["context"]),
+        cti.update({"sources": entry["sources"], "lab": bool(entry.get("lab", False)),
+                    "context": context_text(entry.get("context", {})),
                     "collected": entry["collected"], "expires": entry["expires"]})
     return {"integration": "sentinelops-cti", "cti": cti}
 
@@ -51,8 +52,9 @@ def build(alert: Dict[str, Any], meta: Dict[str, Any]) -> Dict[str, Any]:
 def main(argv: list) -> int:
     with open(argv[1], encoding="utf-8") as fh:
         alert = json.load(fh)
+    ioc_type, _ = indicator(alert)
     try:
-        with open(META, encoding="utf-8") as fh:
+        with open(META.format(ioc_type), encoding="utf-8") as fh:
             meta = json.load(fh)
     except (OSError, ValueError):
         meta = {}

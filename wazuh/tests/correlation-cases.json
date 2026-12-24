@@ -29,6 +29,37 @@
     "sshd[3001]: Failed password for p3test from 10.10.10.78 port 40001 ssh2",
     "sshd[3002]: Accepted password for p3test from 10.10.10.77 port 40002 ssh2"]},
 
+  {"id": "R1b-pos-lab-source", "rule": "100107", "kind": "positive", "expect": "100107", "events": [
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3002]: Accepted password for inc0001 from 10.10.10.66 port 40002 ssh2"]},
+  {"id": "R1b-neg-single-success", "rule": "100107", "kind": "negative", "expect": "100210", "events": [
+    "sshd[3002]: Accepted password for inc0001 from 10.10.10.66 port 40002 ssh2"]},
+  {"id": "R1b-bnd-threshold-4", "rule": "100107", "kind": "boundary", "expect": "100210", "events": [
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3002]: Accepted password for inc0001 from 10.10.10.66 port 40002 ssh2"]},
+  {"id": "R1b-pos-feed-source", "rule": "100108", "kind": "positive", "expect": "100108", "events": [
+    "sshd[3001]: Failed password for sentinel from {FEED_IP} port 40001 ssh2",
+    "sshd[3001]: Failed password for sentinel from {FEED_IP} port 40001 ssh2",
+    "sshd[3001]: Failed password for sentinel from {FEED_IP} port 40001 ssh2",
+    "sshd[3001]: Failed password for sentinel from {FEED_IP} port 40001 ssh2",
+    "sshd[3001]: Failed password for sentinel from {FEED_IP} port 40001 ssh2",
+    "sshd[3002]: Accepted password for sentinel from {FEED_IP} port 40002 ssh2"]},
+
+  {"id": "R1b-precedence-over-R2", "rule": "100107", "kind": "boundary", "expect": "100107", "events": [
+    "useradd[3100]: new user: name=inc0001, UID=1101, GID=1101, home=/home/inc0001, shell=/bin/bash, from=/dev/pts/0",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3001]: Failed password for inc0001 from 10.10.10.66 port 40001 ssh2",
+    "sshd[3002]: Accepted password for inc0001 from 10.10.10.66 port 40002 ssh2"]},
   {"id": "R2-pos-su", "rule": "100101", "kind": "positive", "expect": "100101", "events": [
     "useradd[3101]: new user: name=p3new, UID=1101, GID=1101, home=/home/p3new, shell=/bin/bash, from=/dev/pts/0",
     "su[3102]: pam_unix(su-l:session): session opened for user p3new(uid=1101) by sentinel(uid=0)"]},
@@ -86,6 +117,10 @@
     "dnsmasq[812]: query[A] example.com from 127.0.0.1"]},
   {"id": "CTI-feed-ip-ssh", "rule": "100200", "kind": "positive", "expect": "100200", "events": [
     "sshd[3001]: Failed password for invalid user admin from {FEED_IP} port 40001 ssh2"]},
+  {"id": "CTI-feed-domain", "rule": "100202", "kind": "positive", "expect": "100202", "events": [
+    "dnsmasq[812]: query[A] {FEED_DOMAIN} from 127.0.0.1"]},
+  {"id": "CTI-feed-domain-subdomain-not-matched", "rule": "100202", "kind": "boundary", "expect": "100020", "events": [
+    "dnsmasq[812]: query[A] sub.{FEED_DOMAIN} from 127.0.0.1"]},
   {"id": "CTI-unknown-ip-ssh", "rule": "100200", "kind": "negative", "expect": "5710", "events": [
     "sshd[3001]: Failed password for invalid user admin from 10.10.10.67 port 40001 ssh2"]}
 ]

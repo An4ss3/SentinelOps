@@ -69,7 +69,7 @@
     <if_sid>550</if_sid>
     <if_matched_sid>550</if_matched_sid>
     <same_location />
-    <description>SentinelOps R5: burst of monitored file modifications (10 in 60 s) on $(agent.name), last: $(file)</description>
+    <description>SentinelOps R5: burst of monitored file modifications (10 in 60 s), last: $(file)</description>
     <mitre>
       <id>T1486</id>
       <id>T1565.001</id>
@@ -82,12 +82,45 @@
     <if_sid>554</if_sid>
     <if_matched_sid>554</if_matched_sid>
     <same_location />
-    <description>SentinelOps R5: burst of new files in monitored paths (10 in 60 s) on $(agent.name), last: $(file)</description>
+    <description>SentinelOps R5: burst of new files in monitored paths (10 in 60 s), last: $(file)</description>
     <mitre>
       <id>T1486</id>
-      <id>T1105</id>
     </mitre>
     <group>fim_burst,</group>
+  </rule>
+
+
+  <!-- R1b (P4 findings): when the attacking source is itself on an IoC list, the CTI rules (100200/100210, child of
+       every sshd rule) claim each failure, so R1 (which counts 5760 events) can never accumulate. R1b closes that gap:
+       a successful SSH login ("Accepted", child of the CTI rule) from an IoC-listed source after >= 5 earlier CTI-matched
+       SSH events from the same IP within 5 min (frequency 6 = 5 earlier + current). Level 13 wins over the CTI rule; the
+       five earlier events keep their CTI alerts and enrichment. 100107 = lab list; 100108 = external feeds (never used
+       for containment). Defined LAST in this file: in exercise INC-2026-0001 (run 1) R2 (100101) took the success event
+       when R1b was defined before R2; placed last, R1b wins (test R1b-precedence-over-R2). A direct child of 5715 with
+       a list lookup was also tried and lost against the CTI rule. -->  <rule id="100107" level="13" frequency="6" timeframe="300" ignore="60">
+    <if_sid>100210</if_sid>
+    <match>Accepted</match>
+    <if_matched_sid>100210</if_matched_sid>
+    <same_srcip />
+    <description>SentinelOps R1b: SSH login of $(dstuser) from IoC-listed source $(srcip) [LAB indicator] after repeated SSH attempts (5 in 5 min)</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,brute_force_success,cti_correlated,</group>
+  </rule>
+
+  <rule id="100108" level="13" frequency="6" timeframe="300" ignore="60">
+    <if_sid>100200</if_sid>
+    <match>Accepted</match>
+    <if_matched_sid>100200</if_matched_sid>
+    <same_srcip />
+    <description>SentinelOps R1b: SSH login of $(dstuser) from IoC-listed source $(srcip) (external feed) after repeated SSH attempts (5 in 5 min)</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,brute_force_success,cti_correlated,</group>
   </rule>
 
 </group>

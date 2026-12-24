@@ -1,0 +1,22 @@
+{"cross_source_overlap": 0, "dry_run": false, "duration_s": 30.92, "event": "run_done", "expired": 0, "overall": "degraded", "rc": 0, "sources": {"feodo": "cache", "ipsum": "cache", "otx": "skipped"}, "totals": {"domain": 0, "ip": 20489, "sha256": 0}, "ts": "2026-12-24T16:19:20Z"}
+{"accepted": 20796, "below_threshold": 133630, "duplicates": 0, "duration_s": 1.417, "event": "source_done", "reject_reasons": {}, "rejected": 0, "retrieved": 154426, "source": "ipsum", "status": "fresh", "ts": "2026-12-24T16:20:46Z"}
+{"accepted": 5, "below_threshold": 0, "duplicates": 0, "duration_s": 0.419, "event": "source_done", "reject_reasons": {}, "rejected": 0, "retrieved": 5, "source": "feodo", "status": "fresh", "ts": "2026-12-24T16:20:47Z"}
+{"accepted": 148298, "below_threshold": 0, "duplicates": 0, "duration_s": 2.869, "event": "source_done", "reject_reasons": {}, "rejected": 0, "retrieved": 148298, "source": "phishingarmy", "status": "fresh", "ts": "2026-12-24T16:20:50Z"}
+{"accepted": 50000, "below_threshold": 81072, "duplicates": 0, "duration_s": 1.383, "event": "source_done", "reject_reasons": {}, "rejected": 0, "retrieved": 131072, "source": "malhash", "status": "fresh", "ts": "2026-12-24T16:20:51Z"}
+{"digest": "8bc7f5ffc0fcf055", "event": "lists_written", "reload": "skipped (apply.mode=none)", "ts": "2026-12-24T16:20:54Z"}
+{"cross_source_overlap": 0, "dry_run": false, "duration_s": 9.19, "event": "run_done", "expired": 0, "overall": "degraded", "rc": 0, "sources": {"feodo": "fresh", "ipsum": "fresh", "malhash": "fresh", "otx": "skipped", "phishingarmy": "fresh"}, "totals": {"domain": 148298, "ip": 25241, "sha256": 50000}, "ts": "2026-12-24T16:20:5
+  25241 /var/ossec/etc/lists/sentinelops/ioc-ip
+ 148298 /var/ossec/etc/lists/sentinelops/ioc-domain
+  50000 /var/ossec/etc/lists/sentinelops/ioc-sha256
+ 223539 total
+8412045 ioc-domain.cdb
+1069195 ioc-ip.cdb
+18642764 ioc-meta-domain.json
+3516229 ioc-meta-ip.json
+8200222 ioc-meta-sha256.json
+4752048 ioc-sha256.cdb
+2102 lab-domain.cdb
+2086 lab-ip.cdb
+2139 lab-sha256.cdb
+2
+Mem:            7944        5299        1521          11        1122        2363

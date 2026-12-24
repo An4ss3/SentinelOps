@@ -1,0 +1,11 @@
+0
+egress https 000
+Result=success
+{"cache_age_h": 18.64, "event": "cache_used", "source": "ipsum", "ts": "2026-12-24T16:19:04Z"}
+{"accepted": 20484, "below_threshold": 135648, "duplicates": 0, "duration_s": 15.421, "event": "source_done", "rejected": 0, "retrieved": 156132, "source": "ipsum", "status": "cache", "ts": "2026-12-24T16:19:04Z"}
+{"detail": "<urlopen error [Errno -2] Name or service not known>", "error": "URLError", "event": "fetch_failed", "source": "feodo", "ts": "2026-12-24T16:19:19Z"}
+{"cache_age_h": 18.64, "event": "cache_used", "source": "feodo", "ts": "2026-12-24T16:19:19Z"}
+{"accepted": 5, "below_threshold": 0, "duplicates": 0, "duration_s": 15.091, "event": "source_done", "rejected": 0, "retrieved": 5, "source": "feodo", "status": "cache", "ts": "2026-12-24T16:19:19Z"}
+{"digest": "d75bbe71eafee8db", "event": "lists_unchanged", "ts": "2026-12-24T16:19:20Z"}
+{"cross_source_overlap": 0, "dry_run": false, "duration_s": 30.92, "event": "run_done", "expired": 0, "overall": "degraded", "rc": 0, "sources": {"feodo": "cache", "ipsum": "cache", "otx": "skipped"}, "totals": {"domain": 0, "ip": 20489, "sha256": 0}, "ts": "2026-12-24T16:19:20Z"}
+   ID: 001, Name: web-lnx01, IP: any, Disconnected

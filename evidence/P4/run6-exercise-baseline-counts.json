@@ -1,0 +1,1 @@
+{"from": "2026-12-22T00:00:00.000Z", "to": "2026-12-23T21:49:08.995Z", "telemetry_events": 19292, "security_alerts": 1192, "high_critical_alerts": 231, "critical_alerts": 22, "cti_matches": 74, "cti_enrichment_events": 74, "correlation_alerts": 91, "containment_blocks": 34, "endpoints_active": 1, "severity": {"critical": 22, "high": 209, "medium": 961}}

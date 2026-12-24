@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""SentinelOps reversible containment (Wazuh active response, runs on the agent as root).
+
+Blocks inbound traffic from ONE designated laboratory test indicator with an iptables DROP rule, then removes it again
+when Wazuh's execd sends "delete" after the configured timeout. Safe by construction:
+  - inert unless demonstration mode is enabled (flag file, expires automatically);
+  - acts only for the configured rule IDs and only on source IPs listed in "targets" (lab indicators);
+  - never acts on protected addresses (admin host, SOC, the agent itself, NAT egress, loopback);
+  - duplicate protection (execd check_keys + iptables -C), idempotent delete;
+  - every decision is appended to a JSON log that Wazuh collects (rules 100230-100233).
+Manual use:  sentinelops-contain --status | --release IP | --release-all
+Config: /var/ossec/etc/sentinelops-containment.json (no secrets). Python 3 standard library only.
+"""
+from __future__ import annotations
+
+import ipaddress
+import json
+import os
+import subprocess
+import sys
+import time
+from typing import Any, Dict, List, Optional
+
+CONF = os.environ.get("SENTINELOPS_CONTAIN_CONF", "/var/ossec/etc/sentinelops-containment.json")
+LOG = "/var/ossec/logs/sentinelops-containment.log"
+COMMENT = "SENTINELOPS-CONTAIN"
+DEFAULTS: Dict[str, Any] = {
+    "flag_file": "/var/ossec/etc/sentinelops-containment.enabled", "flag_max_age_min": 60,
+    "rules": ["100210", "100211"], "targets": ["10.10.10.66"],
+    "protected": ["10.10.10.1", "10.10.10.10", "10.10.10.20", "127.0.0.0/8", "192.168.80.0/24"]}
+
+
+def load_conf() -> Dict[str, Any]:
+    conf = dict(DEFAULTS)
+    try:
+        with open(CONF, encoding="utf-8") as fh:
+            conf.update(json.load(fh))
+    except FileNotFoundError:
+        pass
+    return conf
+
+
+def log(action: str, ip: str = "", reason: str = "", rule_id: str = "", **extra: Any) -> None:
+    rec = {"sentinelops_ar": {"action": action, "ip": ip, "reason": reason, "rule_id": rule_id, **extra},
+           "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    try:
+        with open(LOG, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, sort_keys=True) + "\n")
+    except OSError:
+        pass
+    print(json.dumps(rec, sort_keys=True), file=sys.stderr)
+
+
+def ipt(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["iptables", "-w", "5", *args], capture_output=True, text=True, timeout=30)
+
+
+def rule_spec(ip: str) -> List[str]:
+    return ["INPUT", "-s", ip, "-m", "comment", "--comment", COMMENT, "-j", "DROP"]
+
+
+def is_blocked(ip: str) -> bool:
+    return ipt("-C", *rule_spec(ip)).returncode == 0
+
+
+def protected(ip: str, conf: Dict[str, Any]) -> Optional[str]:
+    addr = ipaddress.ip_address(ip)
+    for net in conf["protected"]:
+        if addr in ipaddress.ip_network(net, strict=False):
+            return net
+    return None
+
+
+def mode_enabled(conf: Dict[str, Any]) -> bool:
+    try:
+        age_min = (time.time() - os.stat(conf["flag_file"]).st_mtime) / 60
+    except OSError:
+        return False
+    return age_min <= float(conf["flag_max_age_min"])
+
+
+def release(ip: str, reason: str, rule_id: str = "") -> int:
+    removed = 0
+    while is_blocked(ip):  # remove every copy (idempotent)
+        if ipt("-D", *rule_spec(ip)).returncode != 0:
+            log("error", ip, "iptables delete failed", rule_id)
+            return 1
+        removed += 1
+    log("release", ip, reason if removed else reason + " (nothing to remove)", rule_id, removed=removed)
+    return 0
+
+
+def release_all(reason: str) -> int:
+    out = ipt("-S", "INPUT").stdout.splitlines()
+    ips = sorted({ln.split()[ln.split().index("-s") + 1].split("/")[0] for ln in out if COMMENT in ln and "-s" in ln.split()})
+    rc = 0
+    for ip in ips:
+        rc |= release(ip, reason)
+    if not ips:
+        log("release", "", reason + " (no SentinelOps rule present)")
+    return rc
+
+
+def handle_alert(cmd: str, msg: Dict[str, Any], conf: Dict[str, Any]) -> int:
+    alert = msg.get("parameters", {}).get("alert", {})
+    ip = str(alert.get("data", {}).get("srcip", ""))
+    rid = str(alert.get("rule", {}).get("id", ""))
+    try:
+        ipaddress.IPv4Address(ip)
+    except ValueError:
+        log("skipped", ip, "no valid IPv4 srcip", rid)
+        return 0
+    if cmd == "delete":  # reversal never depends on demonstration mode
+        return release(ip, "timeout reached, automatic reversal", rid)
+    if cmd != "add":
+        log("skipped", ip, f"unknown command {cmd}", rid)
+        return 0
+    if not mode_enabled(conf):
+        log("skipped", ip, "demonstration mode is off", rid)
+        return 0
+    if rid not in conf["rules"]:
+        log("skipped", ip, "rule not authorized for containment", rid)
+        return 0
+    if (net := protected(ip, conf)) is not None:
+        log("skipped", ip, f"protected address ({net})", rid)
+        return 0
+    if ip not in conf["targets"]:
+        log("skipped", ip, "not a designated lab test indicator", rid)
+        return 0
+    # duplicate protection 1: ask execd whether this key is already active
+    print(json.dumps({"version": 1, "origin": {"name": "sentinelops-contain", "module": "active-response"},
+                      "command": "check_keys", "parameters": {"keys": [ip]}}), flush=True)
+    answer = json.loads(sys.stdin.readline() or "{}").get("command", "continue")
+    if answer == "abort":
+        log("duplicate", ip, "execd reports an active response for this key", rid)
+        return 0
+    # duplicate protection 2: same rule already installed
+    if is_blocked(ip):
+        log("duplicate", ip, "iptables rule already present", rid)
+        return 0
+    res = ipt("-I", "INPUT", "1", *rule_spec(ip)[1:])
+    if res.returncode != 0:
+        log("error", ip, "iptables insert failed: " + res.stderr.strip()[:120], rid)
+        return 1
+    log("block", ip, "lab indicator matched; temporary DROP of inbound traffic", rid,
+        agent=alert.get("agent", {}).get("name", ""), alert_id=alert.get("id", ""))
+    return 0
+
+
+def main(argv: List[str]) -> int:
+    conf = load_conf()
+    if len(argv) > 1:  # manual operation
+        if argv[1] == "--status":
+            print(json.dumps({"demo_mode": mode_enabled(conf), "targets": conf["targets"], "rules": conf["rules"],
+                              "installed": [ln for ln in ipt("-S", "INPUT").stdout.splitlines() if COMMENT in ln]}, indent=1))
+            return 0
+        if argv[1] == "--release" and len(argv) > 2:
+            return release(argv[2], "manual release")
+        if argv[1] == "--release-all":
+            return release_all("manual release of all SentinelOps rules")
+        print(__doc__)
+        return 2
+    try:
+        msg = json.loads(sys.stdin.readline())
+        cmd = msg.get("command", "")
+        return handle_alert(cmd, msg, conf)
+    except (ValueError, KeyError, subprocess.SubprocessError) as exc:
+        log("error", "", f"{type(exc).__name__}: {str(exc)[:100]}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

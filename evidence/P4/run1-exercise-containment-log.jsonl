@@ -1,0 +1,14 @@
+{"sentinelops_ar": {"action": "skipped", "ip": "10.10.10.66", "reason": "demonstration mode is off", "rule_id": "100211"}, "ts": "2026-12-23T20:47:07Z"}
+{"sentinelops_ar": {"action": "block", "agent": "web-lnx01", "alert_id": "1798058840.7329075", "ip": "10.10.10.66", "reason": "lab indicator matched; temporary DROP of inbound traffic", "rule_id": "100211"}, "ts": "2026-12-23T20:47:20Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T20:47:21Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T20:47:21Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T20:47:21Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T20:47:21Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-23T20:47:21Z"}
+{"sentinelops_ar": {"action": "release", "ip": "10.10.10.66", "reason": "timeout reached, automatic reversal", "removed": 1, "rule_id": "100211"}, "ts": "2026-12-23T20:49:22Z"}
+{"sentinelops_ar": {"action": "block", "agent": "web-lnx01", "alert_id": "1798058962.7770646", "ip": "10.10.10.66", "reason": "lab indicator matched; temporary DROP of inbound traffic", "rule_id": "100211"}, "ts": "2026-12-23T20:49:22Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "iptables rule already present", "rule_id": "100211"}, "ts": "2026-12-23T20:49:29Z"}
+{"sentinelops_ar": {"action": "release", "ip": "10.10.10.66", "reason": "timeout reached, automatic reversal", "removed": 1, "rule_id": "100211"}, "ts": "2026-12-23T20:51:23Z"}
+{"sentinelops_ar": {"action": "block", "agent": "web-lnx01", "alert_id": "1798059084.8606375", "ip": "10.10.10.66", "reason": "lab indicator matched; temporary DROP of inbound traffic", "rule_id": "100211"}, "ts": "2026-12-23T20:51:24Z"}
+{"sentinelops_ar": {"action": "release", "ip": "10.10.10.66", "reason": "manual release of all SentinelOps rules", "removed": 1, "rule_id": ""}, "ts": "2026-12-23T20:51:29Z"}
+{"sentinelops_ar": {"action": "release", "ip": "", "reason": "manual release of all SentinelOps rules (no SentinelOps rule present)", "rule_id": ""}, "ts": "2026-12-23T20:51:29Z"}

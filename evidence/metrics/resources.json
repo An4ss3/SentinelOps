@@ -1,0 +1,56 @@
+{
+ "vm_memory": [
+  {
+   "checkpoint": "P2 (22/12 19:04)",
+   "vm": "SOC-WAZUH",
+   "total_mb": 7944,
+   "used_mb": 5340,
+   "available_mb": 2324
+  },
+  {
+   "checkpoint": "P4 (23/12 21:40)",
+   "vm": "SOC-WAZUH",
+   "total_mb": 7944,
+   "used_mb": 5629,
+   "available_mb": 2039
+  },
+  {
+   "checkpoint": "P4 (23/12 21:40)",
+   "vm": "WEB-LNX01",
+   "total_mb": 1463,
+   "used_mb": 421,
+   "available_mb": 1041
+  },
+  {
+   "checkpoint": "P4.5 (24/12)",
+   "vm": "SOC-WAZUH",
+   "total_mb": 7944,
+   "used_mb": 5489,
+   "available_mb": 2180
+  },
+  {
+   "checkpoint": "P4.5 (24/12)",
+   "vm": "WEB-LNX01",
+   "total_mb": 1463,
+   "used_mb": 404,
+   "available_mb": 1059
+  },
+  {
+   "checkpoint": "P4.5 après correctif heap",
+   "vm": "SOC-WAZUH",
+   "total_mb": 7944,
+   "used_mb": 3484,
+   "available_mb": 4179
+  }
+ ],
+ "host": [
+  {
+   "checkpoint": "P4",
+   "host_available_mb": 496
+  },
+  {
+   "checkpoint": "P4.5",
+   "host_available_mb": 226
+  }
+ ]
+}

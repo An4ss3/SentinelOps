@@ -1,0 +1,37 @@
+{
+ "t0_utc": "2026-12-23T22:28:28.471000+00:00",
+ "marks_s": {
+  "BASELINE-END": 0.0,
+  "NEGCTRL-trigger": 0.079,
+  "MODE-ON": 14.114,
+  "S1-bruteforce-success": 19.135,
+  "S2-account-created": 24.033,
+  "S2-account-used": 26.09,
+  "S3-group-change": 26.153,
+  "S3-sudo": 28.219,
+  "S4-sudo-after-failures": 36.508,
+  "S5-lab-ip-request": 135.785,
+  "S5-blocked-check": 142.83,
+  "S6-lab-domain": 142.964,
+  "S7-payload-hash": 142.986,
+  "S7-mass-create": 143.1,
+  "S7-mass-modify": 149.22,
+  "S8-release-observed": 260.786,
+  "S9-recovery": 265.983
+ },
+ "alerts_in_timeline": {
+  "100211": 3,
+  "100231": 6,
+  "100220": 10,
+  "100210": 5,
+  "100230": 2,
+  "100107": 1,
+  "100101": 6,
+  "100102": 1,
+  "100103": 1,
+  "100213": 1,
+  "100212": 1,
+  "100106": 1,
+  "100104": 1
+ }
+}

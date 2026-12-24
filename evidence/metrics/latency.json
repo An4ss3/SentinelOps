@@ -1,0 +1,123 @@
+{
+ "P3_e2e_final_positive_checks": {
+  "n": 10,
+  "min": 3.0,
+  "max": 2120.0,
+  "mean": 943.5,
+  "median": 838.5,
+  "sd": 785.012
+ },
+ "P4_final_run7_detection_checks": {
+  "n": 10,
+  "min": -11.0,
+  "max": 2303.0,
+  "mean": 1008.7,
+  "median": 1064.5,
+  "sd": 681.753
+ },
+ "P4_runs_pooled_detection_checks": {
+  "n": 57,
+  "min": -24.0,
+  "max": 2303.0,
+  "mean": 761.544,
+  "median": 631.0,
+  "sd": 715.153,
+  "p95": 1962.8
+ },
+ "P4_runs_per_step": {
+  "NC CTI IP (lab)": {
+   "n": 6,
+   "min": 234.0,
+   "max": 1909.0,
+   "mean": 1284.5,
+   "median": 1409.5,
+   "sd": 566.144
+  },
+  "S1 R1b (rejeu SSH)": {
+   "n": 4,
+   "min": 128.0,
+   "max": 2303.0,
+   "mean": 1132.25,
+   "median": 1049.0,
+   "sd": 903.725
+  },
+  "S2 R2 compte créé": {
+   "n": 6,
+   "min": 33.0,
+   "max": 2218.0,
+   "mean": 949.0,
+   "median": 852.0,
+   "sd": 776.4
+  },
+  "S3 R3 groupe privilégié": {
+   "n": 5,
+   "min": 400.0,
+   "max": 2178.0,
+   "mean": 1045.8,
+   "median": 1018.0,
+   "sd": 710.294
+  },
+  "S4 R4 sudo": {
+   "n": 6,
+   "min": 840.0,
+   "max": 1677.0,
+   "mean": 1456.667,
+   "median": 1566.0,
+   "sd": 311.168
+  },
+  "S5 CTI IP (lab)": {
+   "n": 6,
+   "min": 39.0,
+   "max": 1528.0,
+   "mean": 591.667,
+   "median": 297.0,
+   "sd": 668.88
+  },
+  "S5 blocage": {
+   "n": 6,
+   "min": 261.0,
+   "max": 3619.0,
+   "mean": 2300.833,
+   "median": 2240.5,
+   "sd": 1206.244
+  },
+  "S6 CTI domaine (lab)": {
+   "n": 6,
+   "min": 631.0,
+   "max": 1450.0,
+   "mean": 1123.0,
+   "median": 1254.5,
+   "sd": 332.667
+  },
+  "S7 R5 créations": {
+   "n": 6,
+   "min": -24.0,
+   "max": 986.0,
+   "mean": 154.167,
+   "median": -11.0,
+   "sd": 407.582
+  },
+  "S7 R5 modifications": {
+   "n": 6,
+   "min": -14.0,
+   "max": 256.0,
+   "mean": 36.5,
+   "median": -10.0,
+   "sd": 107.942
+  },
+  "S7 CTI hash (lab)": {
+   "n": 6,
+   "min": 10.0,
+   "max": 18.0,
+   "mean": 12.833,
+   "median": 11.0,
+   "sd": 3.71
+  }
+ },
+ "P4_failed_checks_per_run": {
+  "run1:S1 R1b (rejeu SSH)": 1,
+  "run3:S1 R1b (rejeu SSH)": 1,
+  "run4:S3 R3 groupe privilégié": 1
+ },
+ "note": "latency = alert timestamp on SOC-WAZUH minus MARK written on WEB-LNX01 after the action command returned (clocks NTP-synchronised to the SOC, offset in the order of milliseconds). Negative values mean the alert preceded the end of a multi-file action (burst)."
+}

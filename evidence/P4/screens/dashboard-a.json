@@ -1,0 +1,86 @@
+{
+  "dashboard": "sentinelops-executive-overview",
+  "from": "'2026-12-22T00:00:00.000Z'",
+  "to": "'2026-12-23T21:04:00.000Z'",
+  "appState": "",
+  "finalState": {
+    "panels": 12,
+    "done": 0,
+    "loading": 1,
+    "url": "/app/dashboards"
+  },
+  "panels": [
+    {
+      "title": "Dashboard panel: Telemetry events\nTelemetry events",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Telemetry events Telemetry events 12,672 events, level < 5"
+    },
+    {
+      "title": "Dashboard panel: Security alerts\nSecurity alerts",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Security alerts Security alerts 809 alerts, level >= 5"
+    },
+    {
+      "title": "Dashboard panel: High + critical alerts\nHigh + critical alerts",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: High + critical alerts High + critical alerts 124 alerts, level >= 8"
+    },
+    {
+      "title": "Dashboard panel: CTI matches\nCTI matches",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: CTI matches CTI matches 33 IoC list hits"
+    },
+    {
+      "title": "Dashboard panel: Correlation alerts R1-R5\nCorrelation alerts R1-R5",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Correlation alerts R1-R5 Correlation alerts R1-R5 52 correlated alerts"
+    },
+    {
+      "title": "Dashboard panel: Endpoints active\nEndpoints active",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Endpoints active Endpoints active 1 agents active in range"
+    },
+    {
+      "title": "Dashboard panel: Alert volume over time by severity\nAlert volume over time by severity",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Alert volume over time by severity Alert volume over time by severity Alerts 0 100 200 300 400 2026-12-22 03:00 2026-12-22 09:00 2026-12-22 15:00 2026-12-22 21:00 2026-12-23 03:00 2026-12-23 09:00 2026-12-23 15:00 timestamp per hour Medium (5-"
+    },
+    {
+      "title": "Dashboard panel: Severity distribution\nSeverity distribution",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Severity distribution Severity distribution Medium (5-7) (84.67%) High (8-11) (13.72%) Medium (5-7) High (8-11) Critical (12+)"
+    },
+    {
+      "title": "Dashboard panel: Observed MITRE ATT&CK techniques (alerts)\nObserved MITRE ATT&CK techniques (alerts)",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Observed MITRE ATT&CK techniques (alerts) Observed MITRE ATT&CK techniques (alerts) rule.mitre.technique: Descending Account Manipulation Data Destruction File Deletion Stored Data Manipulation Password Guessing Local Account Local Accounts Su"
+    },
+    {
+      "title": "Dashboard panel: Top detection rules\nTop detection rules",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Top detection rules Top detection rules rule.id: Descending rule.description: Descending Count 100014 Row: 1, Column: 1: Audit: identity or privilege configuration modified (identity) by /usr/sbin/useradd Row: 1, Column: 2: 56 Row: 1, Column: "
+    },
+    {
+      "title": "Dashboard panel: How to read this dashboard\nHow to read this dashboard",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: How to read this dashboard How to read this dashboard Telemetry (level < 5): collected context, searchable but not an alert. Security alert (level >= 5): rule fired. Medium 5-7, High 8-11, Critical 12+. CTI match: alert caused by an IoC list h"
+    },
+    {
+      "title": "Dashboard panel: Latest high and critical alerts\nLatest high and critical alerts",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Latest high and critical alerts Latest high and critical alerts 1–50 of 124 1 2 3 Time rule.level rule.id agent.name rule.description data.srcip data.dstuser Dec 23, 2026 @ 21:03:18.990 8 100230 web-lnx01 SentinelOps containment: inbound traff"
+    }
+  ]
+}

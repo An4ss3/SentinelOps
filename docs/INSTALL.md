@@ -53,7 +53,18 @@ sudo ip addr add 10.10.10.10/24 dev $(ip -o link | awk -F': ' '/00:50:56:10:10:1
 ```
 Then copy `bootstrap-soc.sh` with `scp` using the OVA password and run it with `sudo`.
 
-## 4. After provisioning
+## 4. Detection, CTI, containment, dashboards (P3–P4)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step DeployDetection    # CTI pipeline + rules (validated, rollback)
+powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step DeployContainment  # active response (demo mode OFF)
+powershell -ExecutionPolicy Bypass -File infra\host\Import-Dashboards.ps1                   # 2 dashboards
+powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step ValidateP3         # P3 tests
+powershell -ExecutionPolicy Bypass -File infra\exercise\Invoke-Exercise.ps1                 # INC-2026-0001 (~6 min)
+python analysis\evaluate.py                                                                  # metrics + figures
+```
+
+## 5. After provisioning
 
 - Disconnect WEB-LNX01 from NAT when updates are done: `vmrun -T ws disconnectNamedDevice <vmx> ethernet1`.
 - Snapshot both VMs `P2-baseline` powered off (disk only, no memory).

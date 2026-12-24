@@ -10,7 +10,7 @@
   "retries": 3,
   "backoff_s": 5,
   "max_cache_age_h": 168,
-  "max_indicators_per_type": 50000,
+  "max_indicators_per_type": 200000,
   "apply": {
     "mode": "wazuh",
     "validate_cmd": ["/var/ossec/bin/wazuh-analysisd", "-t"],
@@ -36,6 +36,25 @@
       "url": "https://feodotracker.abuse.ch/downloads/ipblocklist.json",
       "ttl_h": 168,
       "license": "CC0, abuse.ch Feodo Tracker terms of use"
+    },
+    {
+      "name": "phishingarmy",
+      "enabled": true,
+      "format": "plain",
+      "ioc_type": "domain",
+      "url": "https://phishing.army/download/phishing_army_blocklist.txt",
+      "ttl_h": 24,
+      "license": "Phishing Army community blocklist; no additional restriction on the generated feed, upstream source terms apply (phishing.army/license)"
+    },
+    {
+      "name": "malhash",
+      "enabled": true,
+      "format": "plain",
+      "ioc_type": "sha256",
+      "url": "https://raw.githubusercontent.com/romainmarcoux/malicious-hash/main/full-hash-sha256-aa.txt",
+      "max_records": 50000,
+      "ttl_h": 48,
+      "license": "MIT (github.com/romainmarcoux/malicious-hash); aggregated, ranked by number of reporting sources"
     },
     {
       "name": "otx",

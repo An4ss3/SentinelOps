@@ -1,0 +1,2 @@
+   ID: 000, Name: soc-wazuh (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: web-lnx01, IP: any, Active

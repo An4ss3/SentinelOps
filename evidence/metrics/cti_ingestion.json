@@ -1,0 +1,286 @@
+{
+ "runs_n": 15,
+ "duration_by_mode_s": {
+  "échec sans cache": {
+   "n": 1,
+   "min": 30.1,
+   "max": 30.1,
+   "mean": 30.1,
+   "median": 30.1
+  },
+  "frais + rechargement": {
+   "n": 3,
+   "min": 16.41,
+   "max": 22.9,
+   "mean": 19.087,
+   "median": 17.95,
+   "sd": 3.391
+  },
+  "frais, sans application": {
+   "n": 4,
+   "min": 1.4,
+   "max": 9.19,
+   "mean": 3.49,
+   "median": 1.685,
+   "sd": 3.805
+  },
+  "frais, inchangé": {
+   "n": 6,
+   "min": 1.51,
+   "max": 8.81,
+   "mean": 3.313,
+   "median": 1.86,
+   "sd": 2.897
+  },
+  "repli cache": {
+   "n": 1,
+   "min": 30.92,
+   "max": 30.92,
+   "mean": 30.92,
+   "median": 30.92
+  }
+ },
+ "last_run_per_source": {
+  "ipsum": {
+   "ts": "2026-12-24T16:31:57Z",
+   "source": "ipsum",
+   "status": "fresh",
+   "retrieved": 154426,
+   "accepted": 20796,
+   "rejected": 0,
+   "duplicates": 0,
+   "below_threshold": 133630,
+   "duration_s": 0.861
+  },
+  "feodo": {
+   "ts": "2026-12-24T16:31:58Z",
+   "source": "feodo",
+   "status": "fresh",
+   "retrieved": 5,
+   "accepted": 5,
+   "rejected": 0,
+   "duplicates": 0,
+   "below_threshold": 0,
+   "duration_s": 0.331
+  },
+  "phishingarmy": {
+   "ts": "2026-12-24T16:31:59Z",
+   "source": "phishingarmy",
+   "status": "fresh",
+   "retrieved": 148298,
+   "accepted": 148298,
+   "rejected": 0,
+   "duplicates": 0,
+   "below_threshold": 0,
+   "duration_s": 1.686
+  },
+  "malhash": {
+   "ts": "2026-12-24T16:32:00Z",
+   "source": "malhash",
+   "status": "fresh",
+   "retrieved": 131072,
+   "accepted": 50000,
+   "rejected": 0,
+   "duplicates": 0,
+   "below_threshold": 81072,
+   "duration_s": 1.209
+  }
+ },
+ "runs": [
+  {
+   "ts": "2026-12-23T19:36:04Z",
+   "duration_s": 30.1,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:failed+ipsum:failed+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 0,
+   "total_sha256": 0,
+   "apply": "lists_written",
+   "reload_s": null,
+   "mode": "échec sans cache"
+  },
+  {
+   "ts": "2026-12-23T19:38:19Z",
+   "duration_s": 17.95,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_applied",
+   "reload_s": 16.1,
+   "mode": "frais + rechargement"
+  },
+  {
+   "ts": "2026-12-23T19:41:55Z",
+   "duration_s": 1.87,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_written",
+   "reload_s": null,
+   "mode": "frais, sans application"
+  },
+  {
+   "ts": "2026-12-23T19:44:46Z",
+   "duration_s": 1.4,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_written",
+   "reload_s": null,
+   "mode": "frais, sans application"
+  },
+  {
+   "ts": "2026-12-23T19:54:34Z",
+   "duration_s": 1.5,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_written",
+   "reload_s": null,
+   "mode": "frais, sans application"
+  },
+  {
+   "ts": "2026-12-23T20:08:34Z",
+   "duration_s": 22.9,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_applied",
+   "reload_s": 19.2,
+   "mode": "frais + rechargement"
+  },
+  {
+   "ts": "2026-12-23T20:09:17Z",
+   "duration_s": 16.41,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_applied",
+   "reload_s": 13.3,
+   "mode": "frais + rechargement"
+  },
+  {
+   "ts": "2026-12-23T20:09:18Z",
+   "duration_s": 1.51,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_unchanged",
+   "reload_s": null,
+   "mode": "frais, inchangé"
+  },
+  {
+   "ts": "2026-12-23T20:43:45Z",
+   "duration_s": 1.85,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_unchanged",
+   "reload_s": null,
+   "mode": "frais, inchangé"
+  },
+  {
+   "ts": "2026-12-23T20:54:14Z",
+   "duration_s": 1.87,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_unchanged",
+   "reload_s": null,
+   "mode": "frais, inchangé"
+  },
+  {
+   "ts": "2026-12-23T20:57:10Z",
+   "duration_s": 1.51,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_unchanged",
+   "reload_s": null,
+   "mode": "frais, inchangé"
+  },
+  {
+   "ts": "2026-12-23T21:40:48Z",
+   "duration_s": 4.33,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_unchanged",
+   "reload_s": null,
+   "mode": "frais, inchangé"
+  },
+  {
+   "ts": "2026-12-24T16:19:20Z",
+   "duration_s": 30.92,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:cache+ipsum:cache+otx:skipped",
+   "total_domain": 0,
+   "total_ip": 20489,
+   "total_sha256": 0,
+   "apply": "lists_unchanged",
+   "reload_s": null,
+   "mode": "repli cache"
+  },
+  {
+   "ts": "2026-12-24T16:20:54Z",
+   "duration_s": 9.19,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+malhash:fresh+otx:skipped+phishingarmy:fresh",
+   "total_domain": 148298,
+   "total_ip": 25241,
+   "total_sha256": 50000,
+   "apply": "lists_written",
+   "reload_s": null,
+   "mode": "frais, sans application"
+  },
+  {
+   "ts": "2026-12-24T16:32:04Z",
+   "duration_s": 8.81,
+   "rc": 0,
+   "overall": "degraded",
+   "statuses": "feodo:fresh+ipsum:fresh+malhash:fresh+otx:skipped+phishingarmy:fresh",
+   "total_domain": 148298,
+   "total_ip": 25241,
+   "total_sha256": 50000,
+   "apply": "lists_unchanged",
+   "reload_s": null,
+   "mode": "frais, inchangé"
+  }
+ ]
+}

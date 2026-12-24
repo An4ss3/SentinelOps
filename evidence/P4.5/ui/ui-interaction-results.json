@@ -1,0 +1,48 @@
+{
+ "window": [
+  "2026-12-23T22:27:04.000Z",
+  "2026-12-23T22:34:27.000Z"
+ ],
+ "results": [
+  {
+   "test": "baseline: alert table total = direct count",
+   "result": "PASS",
+   "rendered": 3624,
+   "direct": 3624
+  },
+  {
+   "test": "baseline: enrichment table total = direct count",
+   "result": "PASS",
+   "rendered": 10,
+   "direct": 10
+  },
+  {
+   "test": "input control \"Agent\" = web-lnx01 adds a filter and the table matches the direct count",
+   "result": "PASS",
+   "option_found": true,
+   "filters": [
+    "agent.name: web-lnx01"
+   ],
+   "rendered": 3583,
+   "direct": 3583
+  },
+  {
+   "test": "DQL query data.srcip:\"10.10.10.66\" filters every panel; table matches direct count",
+   "result": "PASS",
+   "rendered": 9,
+   "direct": 9
+  },
+  {
+   "test": "tooltip appears on hover (correlation chart)",
+   "result": "PASS",
+   "tooltip": "timestamp per 10 seconds 22:28:50 Count 4 rule.id: Descending 100101"
+  },
+  {
+   "test": "click on a chart bar adds a filter and narrows the alert table",
+   "result": "FAIL",
+   "filters": [],
+   "table_before": 3624,
+   "table_after": 3624
+  }
+ ]
+}

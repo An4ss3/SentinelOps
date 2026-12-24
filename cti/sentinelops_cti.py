@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 TYPES = ("ip", "domain", "sha256")
-DOMAIN_RE = re.compile(r"^(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+[a-z]{2,63}$")
+DOMAIN_RE = re.compile(r"^(?=.{4,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$")
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 OTX_TYPES = {"IPv4": "ip", "domain": "domain", "hostname": "domain", "FileHash-SHA256": "sha256"}
 MAX_BYTES = 64 * 1024 * 1024
@@ -136,8 +136,22 @@ def parse_otx(body: bytes, src: Dict[str, Any]) -> Iterable[Record]:
                 yield t, str(ind.get("indicator", "")), {"pulse": name, "created": ind.get("created", "")}
 
 
+def parse_plain(body: bytes, src: Dict[str, Any]) -> Iterable[Record]:
+    """One indicator per line ('#' comments). ioc_type from config; max_records keeps the first N entries
+    (feeds ranked by the publisher, e.g. number of reporting sources); the rest is counted as filtered."""
+    ioc_type = src["ioc_type"]
+    limit = int(src.get("max_records", 0))
+    n = 0
+    for line in body.decode("utf-8", "replace").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        n += 1
+        yield (ioc_type, s, {"_below_threshold": True}) if limit and n > limit else (ioc_type, s, {})
+
+
 PARSERS: Dict[str, Callable[[bytes, Dict[str, Any]], Iterable[Record]]] = {
-    "ipsum": parse_ipsum, "feodo_json": parse_feodo_json, "otx": parse_otx}
+    "ipsum": parse_ipsum, "feodo_json": parse_feodo_json, "otx": parse_otx, "plain": parse_plain}
 
 
 # ---------------------------------------------------------------- fetch with retries and cache
@@ -344,28 +358,32 @@ def render(state: Dict[str, Dict[str, Any]], lab: Dict[str, Dict[str, Any]], max
            log: Logger) -> Dict[str, bytes]:
     files: Dict[str, List[str]] = {f"ioc-{t}": [] for t in TYPES}
     files.update({f"lab-{t}": [] for t in TYPES})
-    meta: Dict[str, Any] = {}
-    for key in sorted(state):
+    meta: Dict[str, Dict[str, Any]] = {t: {} for t in TYPES}  # one metadata file per type (enrichment loads one)
+    # truncation (if any) keeps indicators reported by more sources first
+    for key in sorted(state, key=lambda k: (-len(state[k]["sources"]), k)):
         e = state[key]
         name = f"ioc-{e['type']}"
         if len(files[name]) >= max_per_type:
             continue
         sources = "+".join(sorted(e["sources"]))
         files[name].append(cdb_line(e["value"], sources))
-        meta[key] = {"lab": False, "sources": sources,
-                     "context": {s: d["context"] for s, d in sorted(e["sources"].items())},
-                     "collected": max(d["collected"] for d in e["sources"].values()),
-                     "expires": max(d["expires"] for d in e["sources"].values())}
+        ctx = {s: d["context"] for s, d in sorted(e["sources"].items()) if d["context"]}
+        m = {"sources": sources, "collected": max(d["collected"] for d in e["sources"].values()),
+             "expires": max(d["expires"] for d in e["sources"].values())}
+        if ctx:
+            m["context"] = ctx
+        meta[e["type"]][key] = m
     for t in TYPES:
         if len(files[f"ioc-{t}"]) >= max_per_type:
             log("type_truncated", type=t, limit=max_per_type)
     for key in sorted(lab):
         e = lab[key]
         files[f"lab-{e['type']}"].append(cdb_line(e["value"], "lab"))
-        meta[key] = {"lab": True, "sources": "lab", "context": {"lab": {"note": e["note"]}},
-                     "collected": "", "expires": "never"}
-    out = {n: ("\n".join(lines) + "\n").encode("utf-8") if lines else b"" for n, lines in files.items()}
-    out["ioc-meta.json"] = json.dumps(meta, sort_keys=True).encode("utf-8")
+        meta[e["type"]][key] = {"lab": True, "sources": "lab", "context": {"lab": {"note": e["note"]}},
+                                "collected": "", "expires": "never"}
+    out = {n: ("\n".join(sorted(lines)) + "\n").encode("utf-8") if lines else b"" for n, lines in files.items()}
+    for t in TYPES:
+        out[f"ioc-meta-{t}.json"] = json.dumps(meta[t], sort_keys=True, separators=(",", ":")).encode("utf-8")
     return out
 
 
@@ -403,10 +421,13 @@ def health_ok(apply_cfg: Dict[str, Any], agents_before: int, log: Logger) -> boo
 
 def apply_lists(cfg: Dict[str, Any], files: Dict[str, bytes], log: Logger) -> int:
     lists_dir = cfg["lists_dir"]
-    meta_name = "ioc-meta.json"  # read live by the enrichment integration: never triggers a manager reload
-    if meta_name in files:
-        atomic_write(os.path.join(lists_dir, meta_name), files[meta_name], 0o660, cfg.get("lists_group"))
-    files = {n: d for n, d in files.items() if n != meta_name}
+    files = dict(files)  # do not mutate the caller's mapping
+    # metadata files are read live by the enrichment integration: written directly, never trigger a manager reload
+    for n in [n for n in files if n.startswith("ioc-meta")]:
+        atomic_write(os.path.join(lists_dir, n), files.pop(n), 0o660, cfg.get("lists_group"))
+    legacy = os.path.join(lists_dir, "ioc-meta.json")  # single-file format used before P4.5
+    if os.path.exists(legacy):
+        os.remove(legacy)
     digest = hashlib.sha256(b"".join(n.encode() + b"\0" + files[n] for n in sorted(files))).hexdigest()
     applied_path = os.path.join(cfg["state_dir"], "applied.json")
     previous = None

@@ -8,7 +8,7 @@
   Secrets are kept in $LabRoot\secrets (outside the repository) and never printed.
 #>
 param(
-    [ValidateSet('All', 'Start', 'BootstrapSoc', 'SwitchSocDisk', 'ConfigureSoc', 'ProvisionWeb', 'DeployDetection', 'Validate', 'ValidateP3')]
+    [ValidateSet('All', 'Start', 'BootstrapSoc', 'SwitchSocDisk', 'ConfigureSoc', 'ProvisionWeb', 'DeployDetection', 'Validate', 'ValidateP3', 'DeployContainment')]
     [string]$Step = 'All',
     [string]$LabRoot = "$env:USERPROFILE\SentinelOps-lab",
     [string]$RepoRoot = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -45,7 +45,7 @@ function Copy-Repo([string]$Target) {
     tar -czf $tgz -C $RepoRoot infra wazuh cti
     & scp @(Get-SshOpts $Target) $tgz "${Target}:/tmp/sentinelops-repo.tgz"; if ($LASTEXITCODE) { throw "scp to $Target failed" }
     Remove-Item $tgz
-    Invoke-Ssh $Target 'rm -rf ~/sentinelops && mkdir ~/sentinelops && tar -xzf /tmp/sentinelops-repo.tgz -C ~/sentinelops && rm /tmp/sentinelops-repo.tgz'
+    Invoke-Ssh $Target 'sudo rm -rf ~/sentinelops && mkdir ~/sentinelops && tar -xzf /tmp/sentinelops-repo.tgz -C ~/sentinelops && rm /tmp/sentinelops-repo.tgz'
 }
 
 if ($Step -in 'All', 'Start') {
@@ -133,4 +133,12 @@ if ($Step -eq 'ValidateP3') {
     & ssh @(Get-SshOpts $web) $web "bash ~/sentinelops/infra/validate/p3-e2e-activity.sh $feed" | Tee-Object "$ev\e2e-activity-$ts.txt"
     Start-Sleep 30
     Get-Content "$ev\e2e-activity-$ts.txt" | & ssh @(Get-SshOpts $soc) $soc 'sudo python3 ~/sentinelops/infra/validate/validate-p3.py' | Tee-Object "$ev\e2e-validate-$ts.jsonl"
+}
+
+if ($Step -eq 'DeployContainment') {
+    # P4: reversible containment. Demonstration mode stays OFF; enable it explicitly with sentinelops-contain-mode.
+    Wait-Ssh $soc; Wait-Ssh $web
+    Copy-Repo $soc; Copy-Repo $web
+    Invoke-Ssh $web 'sudo bash ~/sentinelops/infra/containment/install-agent.sh'
+    Invoke-Ssh $soc 'sudo bash ~/sentinelops/wazuh/deploy.sh && sudo bash ~/sentinelops/infra/containment/install-manager.sh'
 }

@@ -1,0 +1,16 @@
+ts,duration_s,rc,overall,statuses,total_domain,total_ip,total_sha256,apply,reload_s,mode
+2026-12-23T19:36:04Z,30.1,0,degraded,feodo:failed+ipsum:failed+otx:skipped,0,0,0,lists_written,,échec sans cache
+2026-12-23T19:38:19Z,17.95,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_applied,16.1,frais + rechargement
+2026-12-23T19:41:55Z,1.87,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_written,,"frais, sans application"
+2026-12-23T19:44:46Z,1.4,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_written,,"frais, sans application"
+2026-12-23T19:54:34Z,1.5,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_written,,"frais, sans application"
+2026-12-23T20:08:34Z,22.9,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_applied,19.2,frais + rechargement
+2026-12-23T20:09:17Z,16.41,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_applied,13.3,frais + rechargement
+2026-12-23T20:09:18Z,1.51,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_unchanged,,"frais, inchangé"
+2026-12-23T20:43:45Z,1.85,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_unchanged,,"frais, inchangé"
+2026-12-23T20:54:14Z,1.87,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_unchanged,,"frais, inchangé"
+2026-12-23T20:57:10Z,1.51,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_unchanged,,"frais, inchangé"
+2026-12-23T21:40:48Z,4.33,0,degraded,feodo:fresh+ipsum:fresh+otx:skipped,0,20489,0,lists_unchanged,,"frais, inchangé"
+2026-12-24T16:19:20Z,30.92,0,degraded,feodo:cache+ipsum:cache+otx:skipped,0,20489,0,lists_unchanged,,repli cache
+2026-12-24T16:20:54Z,9.19,0,degraded,feodo:fresh+ipsum:fresh+malhash:fresh+otx:skipped+phishingarmy:fresh,148298,25241,50000,lists_written,,"frais, sans application"
+2026-12-24T16:32:04Z,8.81,0,degraded,feodo:fresh+ipsum:fresh+malhash:fresh+otx:skipped+phishingarmy:fresh,148298,25241,50000,lists_unchanged,,"frais, inchangé"

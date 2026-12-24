@@ -1,0 +1,42 @@
+<!--
+  SentinelOps containment traceability (IDs 100230-100239). Source: /var/ossec/logs/sentinelops-containment.log on the
+  agent (JSON, one record per decision, written by active-response/bin/sentinelops-contain).
+-->
+<group name="sentinelops,sentinelops_containment,">
+
+  <rule id="100230" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="sentinelops_ar.action">^block$</field>
+    <description>SentinelOps containment: inbound traffic from lab indicator $(sentinelops_ar.ip) blocked (rule $(sentinelops_ar.rule_id))</description>
+    <group>containment,containment_block,</group>
+  </rule>
+
+  <rule id="100231" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="sentinelops_ar.action">^release$</field>
+    <description>SentinelOps containment: block on $(sentinelops_ar.ip) released ($(sentinelops_ar.reason))</description>
+    <group>containment,containment_release,</group>
+  </rule>
+
+  <rule id="100232" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="sentinelops_ar.action">^skipped$</field>
+    <description>SentinelOps containment: action skipped for $(sentinelops_ar.ip): $(sentinelops_ar.reason)</description>
+    <group>containment,containment_skipped,</group>
+  </rule>
+
+  <rule id="100233" level="4">
+    <decoded_as>json</decoded_as>
+    <field name="sentinelops_ar.action">^duplicate$</field>
+    <description>SentinelOps containment: duplicate action ignored for $(sentinelops_ar.ip)</description>
+    <group>containment,containment_duplicate,</group>
+  </rule>
+
+  <rule id="100234" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="sentinelops_ar.action">^error$</field>
+    <description>SentinelOps containment: error: $(sentinelops_ar.reason)</description>
+    <group>containment,containment_error,</group>
+  </rule>
+
+</group>

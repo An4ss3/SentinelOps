@@ -1,0 +1,5 @@
+0
+{
+ "demo_mode": false,
+ "targets": [
+ls: cannot access '/var/ossec/etc/sentinelops-containment.enabled': Permission denied

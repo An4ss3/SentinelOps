@@ -1,0 +1,10 @@
+{
+ "population": "security alerts (level >= 5, enrichment excluded) indexed 2026-12-22T00:00:00.000Z -> 2026-12-23T22:33:27.625Z",
+ "medium_5_7": 1048,
+ "high_8_11": 244,
+ "critical_12_plus": 26,
+ "telemetry_level_lt5": 23447,
+ "cti_matches": 90,
+ "cti_enrichment_events": 90,
+ "correlation_alerts": 103
+}

@@ -26,7 +26,7 @@ Each criterion needs stored evidence (command output, screenshot or export) in `
 - Operational dashboard: live alert table, custom-rule alerts, source IPs, CTI matches, active response events.
 - Both exported to `dashboards/*.ndjson` and re-import cleanly.
 - PB-01, PB-02, PB-03 written with all six phases, linked rule IDs, commands and decision points.
-- Optional: `firewall-drop` blocks the attacker IP on rule 1 and lifts the block after the timeout, both logged.
+- Optional: reversible containment (custom active response `sentinelops-contain`) blocks the designated lab IoC IP and lifts the block after the timeout, both logged.
 
 ## P5 — End-to-end validation and final delivery
 

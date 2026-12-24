@@ -1,32 +1,35 @@
 # SentinelOps
 
-A reproducible mini Security Operations Center built on Wazuh. SentinelOps covers four areas:
-
-- collecting and normalizing Linux endpoint telemetry,
-- correlating it with custom MITRE ATT&CK detections,
-- matching it automatically against threat intelligence feeds,
-- preparing incident response.
-
-Everything runs on a single Windows workstation with VMware.
+A reproducible mini Security Operations Center built on Wazuh. It collects and normalizes endpoint telemetry, correlates it with custom MITRE ATT&CK detections, matches it against live threat intelligence feeds, and supports incident response with dashboards, playbooks and a reversible containment action. Everything runs on one Windows workstation with VMware.
 
 ![Wazuh](https://img.shields.io/badge/Wazuh-4.14.12-005571)
 ![OpenSearch](https://img.shields.io/badge/OpenSearch-2.19.8-005EB8)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu_Server-24.04_LTS-E95420?logo=ubuntu&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.9%2B_stdlib_only-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.9%2B_stdlib-3776AB?logo=python&logoColor=white)
 ![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-mapped-C41E3A)
 ![VMware](https://img.shields.io/badge/VMware_Workstation-17.6-607078?logo=vmware&logoColor=white)
-![Status](https://img.shields.io/badge/status-P3_validated-2E7D32)
+![Status](https://img.shields.io/badge/status-P4.5_audited-2E7D32)
+
+![Executive Security Overview](docs/screenshots/executive-overview-16x9.png)
 
 ## Overview
 
-Prevention alone does not stop modern intrusions. Defenders also need visibility, detection and a practiced response. SentinelOps is an academic incident management project (engineering cycle, SOC track). It implements that chain end to end in an isolated lab:
+SentinelOps is an individual academic project in incident management (engineering cycle, SOC track). It implements four parts in an isolated lab:
 
-1. **Log management.** Authentication, privileged activity, process execution, network connections, web, DNS, file integrity and configuration changes are collected with a low-noise policy. They are parsed into structured JSON before indexing.
-2. **SIEM correlation.** Custom Wazuh rules correlate events over time and map them to MITRE ATT&CK.
-3. **Threat intelligence.** A scheduled Python pipeline ingests public IoC feeds into Wazuh CDB lists. Matching alerts are enriched with feed context.
-4. **Incident response.** Playbooks and an optional reversible containment are planned in P4. They are not implemented yet.
+1. **Log management:**
+   - six source types collected with a low-noise policy: authentication, sudo, auditd process and network activity, nginx, DNS and file integrity;
+   - parsed into structured JSON before indexing.
+2. **SIEM correlation:** temporal rules mapped to MITRE ATT&CK.
+3. **Threat intelligence:**
+   - four live public feeds providing IP addresses, domains and SHA256 hashes;
+   - ingested into Wazuh CDB lists;
+   - matched automatically, then enriched.
+4. **Incident response:**
+   - two native dashboards and three French playbooks;
+   - a reversible active-response containment;
+   - a scripted incident exercise with a completed report.
 
-The project favours reproducibility over scale. VM configuration, provisioning, rules, CTI code and tests are all scripted and kept in this repository.
+Every step is scripted and kept in this repository: host network, VM import, provisioning, rules, CTI code, dashboards, tests and evaluation.
 
 ## Architecture
 
@@ -36,172 +39,163 @@ flowchart LR
         ANALYST["Analyst browser / SSH<br/>10.10.10.1"]
     end
     subgraph LAB["VMnet2 host-only 10.10.10.0/24, static IPs, no DHCP"]
-        WEB["WEB-LNX01 - Ubuntu 24.04<br/>sshd, sudo, auditd, nginx, dnsmasq, FIM<br/>Wazuh agent"]
+        WEB["WEB-LNX01 - Ubuntu 24.04<br/>sshd, sudo, auditd, nginx, dnsmasq, FIM<br/>Wazuh agent + containment script"]
         subgraph SOC["SOC-WAZUH - Wazuh 4.14.12 OVA - 10.10.10.10"]
-            MGR["Wazuh manager<br/>decoders, rules, CDB lists"]
+            MGR["Wazuh manager<br/>decoders, rules, CDB lists, active response"]
             IDX["Wazuh indexer"]
-            DASH["Wazuh dashboard"]
-            CTI["CTI pipeline<br/>systemd timer"]
+            DASH["Wazuh dashboard<br/>2 SentinelOps dashboards"]
+            CTI["CTI pipeline<br/>systemd timer, 12 h"]
             ENR["Enrichment integration"]
         end
     end
-    FEEDS["Public feeds<br/>IPsum, Feodo Tracker, OTX"]
+    FEEDS["Public feeds<br/>IPsum, Feodo Tracker,<br/>Phishing Army, malicious-hash"]
 
     WEB -- "events 1514/TCP" --> MGR
     MGR -- "alerts" --> IDX --> DASH
     ANALYST -- "HTTPS" --> DASH
-    FEEDS -- "HTTPS via NAT (egress only)" --> CTI
+    FEEDS -- "HTTPS via NAT (SOC egress only)" --> CTI
     CTI -- "validated IoC lists" --> MGR
-    MGR -- "CTI match alert" --> ENR -- "enrichment event" --> MGR
+    MGR -- "CTI match" --> ENR -- "enrichment event" --> MGR
+    MGR -. "lab indicator only, 120 s" .-> WEB
 ```
 
-### Event pipeline
-
 ```
-endpoint source -> Wazuh agent -> manager decoders (fields) -> rules (stock + SentinelOps correlation + CDB lookup)
-               -> alert JSON -> Filebeat -> wazuh-alerts-* index -> dashboard / queries
-CTI match alert -> integratord -> local metadata lookup -> enrichment alert (type, value, sources, context)
+source -> agent -> manager decoders -> rules (stock + correlation + CDB lookup) -> alert JSON -> indexer -> dashboards
+CTI match -> integratord -> local metadata lookup -> enrichment alert | lab-IoC match (demo mode) -> active response -> auto-revert
 ```
 
-| Component | Responsibility |
-|-----------|----------------|
-| Wazuh agent + auditd (WEB-LNX01) | Collection: journald (sshd, sudo, PAM, dnsmasq), auditd, nginx, FIM realtime on lab and config paths |
-| Wazuh manager | Decoding, normalization, correlation, CDB matching, integrations |
-| Wazuh indexer / dashboard | Storage (30-day ISM retention) and search / visualization |
-| `cti/` | Feed ingestion, validation, expiry, CDB generation, enrichment |
-| `infra/` | Host network, VM import, bootstrap, provisioning, validation scripts |
+| Component | Role |
+|-----------|------|
+| Wazuh agent + auditd (WEB-LNX01) | journald (sshd, sudo, PAM, dnsmasq), auditd `execve`/`connect`, nginx, realtime FIM on lab and config paths |
+| Wazuh manager / indexer / dashboard | decoding, correlation, CDB matching, active response; 30-day retention; dashboards |
+| `cti/` | feed ingestion, validation, deduplication, expiry, cache, atomic apply with rollback, enrichment |
+| `infra/` | host network, VM import, bootstrap, provisioning, containment, exercise, validation |
 
 ## Detection engineering
 
-The correlation rules live in `wazuh/rules/9110-sentinelops-correlation_rules.xml`. They are kept separate from the CTI rules in `9120-sentinelops-cti_rules.xml`. Details, false-positive analysis and Wazuh 4.14 behaviour notes are in [docs/DETECTIONS.md](docs/DETECTIONS.md).
+Rules are in `wazuh/rules/9125-sentinelops-correlation_rules.xml`. Details and false positives are in [docs/DETECTIONS.md](docs/DETECTIONS.md).
 
 | ID | Detection | Key | Threshold / window | MITRE ATT&CK |
 |----|-----------|-----|--------------------|--------------|
-| 100100 | SSH password failures followed by a successful login | source IP | 5 failures, 300 s | T1110.001, T1078 |
-| 100101 | Newly created local account authenticates | account | 600 s | T1136.001, T1078.003 |
-| 100102 | Account added to a privileged group then runs sudo | account | 900 s | T1098, T1548.003 |
-| 100103 | Repeated sudo password failures then success | account | 3 failures, 300 s | T1110.001, T1548.003 |
-| 100104 / 100106 | Burst of file modifications / creations in monitored paths | agent | 10 events, 60 s | T1486, T1565.001, T1105 |
+| 100100 (R1) | SSH password failures then successful login | source IP | 5 failures, 300 s | T1110.001, T1078 |
+| 100107 / 100108 (R1b) | Same, when the source is on the lab or external IoC list | source IP | 5 events, 300 s | T1110.001, T1078 |
+| 100101 (R2) | New local account authenticates | account | 600 s | T1136.001, T1078.003 |
+| 100102 (R3) | Account added to a privileged group, then sudo | account | 900 s | T1098, T1548.003 |
+| 100103 (R4) | Repeated sudo password failures, then success | account | 3 failures, 300 s | T1110.001, T1548.003 |
+| 100104 / 100106 (R5) | Burst of file modifications / creations in monitored paths | agent | 10 events, 60 s | T1486, T1565.001 |
+
+CTI match rules (100200-100213) and containment records (100230-100234) carry no technique. An indicator hit is context, and only behavioural rules assign techniques ([audit finding A2](docs/TECHNICAL_AUDIT.md)).
 
 ## Threat intelligence
 
-`cti/sentinelops_cti.py` is a single standard-library Python script run by a systemd timer every 12 h. The full design is in [docs/CTI.md](docs/CTI.md).
+`cti/sentinelops_cti.py` uses only the Python standard library and runs every 12 h. It validates, deduplicates and attributes every indicator, applies a TTL from the collection time, and falls back to a last-known-good cache when a feed fails. Lists are applied atomically: the manager restarts only when they change, after `wazuh-analysisd -t` passes, and the previous lists are restored if a check fails. See [docs/CTI.md](docs/CTI.md).
 
-- **Sources:**
-  - IPsum (score ≥ 3).
-  - abuse.ch Feodo Tracker.
-  - AlienVault OTX, for IPs, domains and SHA256. The connector is implemented but needs a free API key.
-- **Validation and rejection:** records are checked for format and must be globally routable. Rejections are counted per reason.
-- **Deduplication and attribution:** duplicates are removed within and across sources, and each indicator keeps its source attribution.
-- **Freshness:**
-  - Every source has a TTL computed from the collection time.
-  - The last-known-good cache is reused when a feed fails.
-  - An `--offline` mode supports demos without Internet.
-- **Apply step:**
-  - Lists are written atomically.
-  - The manager is reloaded only when the lists change, after `wazuh-analysisd -t` passes.
-  - Health and agent reconnection are checked afterwards.
-  - The previous lists are restored automatically if anything fails.
-- **Lab indicators:** a lab IP, a domain under `.invalid` and the hash of a benign file are kept in separate `lab-*` lists. Alerts label them `[LAB indicator]` so the demo is reproducible without touching real malicious infrastructure.
-- **Enrichment:** an integratord script adds sources and context (score, malware family, pulse, expiry) to every CTI match. It never contacts the indicator.
+| Source | Type | Accepted (24/12/2026) |
+|--------|------|-----------------------|
+| IPsum (score ≥ 3) | IP | 20 796 |
+| abuse.ch Feodo Tracker | IP | 5 |
+| Phishing Army | domain | 148 298 |
+| romainmarcoux/malicious-hash (top 50 000 by number of reporting sources) | SHA256 | 50 000 |
+| AlienVault OTX | IP, domain, hash | connector ready, needs a free API key |
 
-## Incident response (planned, P4)
+Laboratory indicators are kept in separate `lab-*` lists and labeled `[LAB indicator]` in alerts, so they are never reported as external intelligence.
 
-These items are not implemented yet:
+## Dashboards, incident response and containment
 
-- three playbooks covering admin account compromise, malicious payload execution and DNS exfiltration, each with preparation, identification, containment, eradication, recovery and lessons-learned phases;
-- executive and operational dashboards;
-- optional reversible containment with Wazuh `firewall-drop` and a timeout.
+| SOC Investigation Console | Correlation alerts |
+|---------------------------|--------------------|
+| ![Investigation](docs/screenshots/investigation-console-full.png) | ![Correlation](docs/screenshots/panel-correlation-table.png) ![Enrichment](docs/screenshots/panel-cti-enrichment.png) |
+
+- **Dashboards.** *Executive Security Overview* and *SOC Investigation Console*, native visualizations generated from code ([docs/DASHBOARDS.md](docs/DASHBOARDS.md)). Telemetry, alerts, CTI matches and enrichment events are counted separately. Incidents are declared in reports and never counted automatically.
+- **Playbooks (French).** Each covers six phases with lab-specific queries:
+  - [PB01 admin account compromise](docs/playbooks/PB01-compromission-compte-administrateur.md)
+  - [PB02 ransomware](docs/playbooks/PB02-suspicion-ransomware.md)
+  - [PB03 suspicious DNS](docs/playbooks/PB03-communication-dns-domaine-suspect.md)
+- **Reversible containment.** A custom Wazuh active response drops inbound traffic from the designated lab IoC address only. Safeguards:
+  - disabled outside demonstration mode;
+  - feed rules never authorized;
+  - admin, SOC and NAT addresses protected;
+  - duplicate actions refused;
+  - automatic reversal after 120 s, and every decision logged.
+  
+  See [docs/CONTAINMENT.md](docs/CONTAINMENT.md).
+- **Exercise INC-2026-0001.** Brute force from an IoC address, backdoor account, privilege escalation, C2 web and DNS, payload, ransomware-like file burst, then containment, recovery and closure. See [docs/EXERCISE.md](docs/EXERCISE.md) and the [incident report](evidence/P4/INC-2026-0001-rapport.md).
+
+## Verified results
+
+All metrics are recomputed from raw evidence by `analysis/evaluate.py` ([docs/EVALUATION.md](docs/EVALUATION.md), French). Pass rates show conformance to expected behaviour in the lab. They are **not** detection accuracy, because there is no labeled real-world event population.
+
+| Evidence type | Scope | Result |
+|---------------|-------|--------|
+| Unit tests | CTI pipeline (validation, dedup, cache, expiry, rollback, plain feeds, enrichment) | 14/14 |
+| Synthetic replay (`wazuh-logtest`) | R1-R4, R1b, CTI IP and domain: positive, negative and boundary cases | 30/30 |
+| End-to-end, final exercise run | R1b, R2-R5, CTI IP/domain/hash + enrichment, block and auto-reversal, admin access, recovery | 21/21 |
+| End-to-end, P4.5 targeted | **live external-feed domain match** (`amiprotected.it`, the publisher's harmless test domain), per-type enrichment, R5 fix | 7/7 |
+| Containment safety | mode off, protected addresses, non-designated IP, feed rule refused, duplicates, reversal | 15/15 |
+| Dashboard vs index | 6 executive KPIs compared with direct counts, same window | 6/6 identical |
+| Dashboard interaction (CDP) | table totals, Agent input control, DQL query, tooltip, click-to-filter | 5/6 (click-to-filter not confirmed, manual check) |
+
+- **Detection latency** (action to indexed alert, 6 exercise runs pooled, n = 57): median 0.63 s, P95 1.96 s, max 2.30 s.
+- **Containment:** firewall rule present within 2 s in 6/6 runs; block duration 120–122 s (timeout 120 s).
+- **Live CTI ingestion:** 1.5–9 s when the lists are unchanged, 16–23 s when they change (includes the manager restart).
+
+![Detection latency](docs/figures/fig1_detection_latency.png)
+
+## Engineering challenges
+
+| Problem | Solution |
+|---------|----------|
+| The OVA's emulated IDE disk was very slow under VMware on Hyper-V (1–3 MB/s), and the indexer timed out at start | Disk moved to PVSCSI (about 100 MB/s), plus a longer start timeout |
+| The OVA first-boot starter reset the indexer heap to 4 GB | Heap reapplied after the starter. SOC memory went from 5.5 to 3.5 GB |
+| `if_matched_group` and `same_field` had no effect in Wazuh 4.14 for these chains | `if_matched_sid` chains, plus a usermod sibling decoder that sets `srcuser` |
+| CTI rules took precedence over R1 when the attacker IP is on an IoC list | R1b rules, defined last so they take precedence |
+| analysisd uses parallel threads, so events about 10 ms apart can be correlated out of order | Documented limit. The replay spaces correlated steps |
+| A single enrichment file would not scale to 220 k indicators | Per-type metadata files, excluded from the reload digest |
+
+## Reproduce
+
+Requirements:
+
+- Windows 10/11 with 16 GB RAM, about 40 GB of free disk and VMware Workstation 17;
+- administrator rights once, for the networks;
+- Internet access for the OVAs and the feeds.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra\host\Enable-LabNetwork.ps1        # elevated, once
+powershell -ExecutionPolicy Bypass -File infra\host\New-LabVMs.ps1               # official OVAs, checksums verified beforehand
+powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1               # bootstrap, configure, provision, validate
+powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step DeployDetection
+powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step DeployContainment
+powershell -ExecutionPolicy Bypass -File infra\host\Import-Dashboards.ps1
+powershell -ExecutionPolicy Bypass -File infra\exercise\Invoke-Exercise.ps1
+python analysis\evaluate.py
+```
+
+The step-by-step guide is in [docs/INSTALL.md](docs/INSTALL.md). Generated credentials and keys stay in `%USERPROFILE%\SentinelOps-lab\secrets` on the host and in `/etc/sentinelops` (mode 0700) on the SOC. They are never committed.
+
+## Limitations and remaining work
+
+- **Windows registry monitoring is not implemented.** It requires a Windows endpoint; the recommended design is a Windows Server 2022 Core VM run alternately with WEB-LNX01 ([docs/WINDOWS_MONITORING.md](docs/WINDOWS_MONITORING.md)).
+- **CTI matching:**
+  - an external hash match is shown only by unit and replay tests, because no harmless file is in the feed;
+  - an external IP match is shown only with a replayed log line;
+  - domains are matched exactly, without sub-domains.
+- **Correlation:** `gpasswd` group changes and invalid-user SSH failures are not correlated. Events closer than about 10 ms can be missed.
+- **Lab only:** single-node indexer (yellow status), single Linux target, SSH brute force replayed rather than executed.
+- **Remaining work (P5):** the final demonstration (live or video) with the PB01 forensic commands, and an optional Windows endpoint.
+
+Audit results and residual risks: [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT.md). Requirements traceability: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 ## Repository structure
 
 ```
-cti/            CTI pipeline, config template, lab indicators, enrichment integration, systemd units, unit tests
-wazuh/          decoders, rules, agent group config, deploy script, logtest cases and runner
-infra/host/     Windows/VMware automation (network, VM import, deployment steps, SSH helper)
-infra/soc-wazuh/  SOC bootstrap and configuration (credential rotation, retention, chrony)
-infra/web-lnx01/  endpoint cloud-init seed, provisioning, auditd/nginx/dnsmasq configs
-infra/validate/ P2/P3 activity generators and validation scripts
-docs/           architecture, requirements traceability, install, logging policy, detections, CTI, roadmap
-evidence/       sanitized validation outputs per phase
+analysis/       evaluation script (metrics + figures)       dashboards/   exported saved objects (NDJSON)
+cti/            CTI pipeline, config template, lab IoCs,     docs/         architecture, detections, CTI, dashboards,
+                integration, systemd units, unit tests                     containment, exercise, playbooks, audit, evaluation
+infra/          host, soc-wazuh, web-lnx01, containment,     evidence/     sanitized raw outputs per phase + metrics/
+                exercise, dashboards, validate               wazuh/        decoders, rules, agent config, deploy, tests
 ```
-
-## Prerequisites
-
-- Windows 10/11 x64, 16 GB RAM (about 10 GB free for the lab), 40 GB free disk, VMware Workstation 17.
-- Administrator rights once, to create the host-only and NAT networks.
-- Internet access for the Wazuh OVA, the Ubuntu cloud image and the feeds.
-
-| VM | vCPU | RAM | Disk (thin) |
-|----|------|-----|-------------|
-| SOC-WAZUH | 4 | 8 GB | 50 GB (about 18 GB used) |
-| WEB-LNX01 | 2 | 1.5 GB | 25 GB (about 2.6 GB used) |
-
-## Deployment
-
-The full guide is in [docs/INSTALL.md](docs/INSTALL.md).
-
-```powershell
-# 1. elevated, once: VMnet2 10.10.10.0/24 host-only + VMnet8 NAT, no DHCP
-powershell -ExecutionPolicy Bypass -File infra\host\Enable-LabNetwork.ps1
-# 2. import the official OVAs (checksums verified beforehand)
-powershell -ExecutionPolicy Bypass -File infra\host\New-LabVMs.ps1
-# 3. bootstrap, configure, provision, deploy detection + CTI, validate
-powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1
-powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step ValidateP3
-```
-
-Generated credentials and SSH keys are written to `%USERPROFILE%\SentinelOps-lab\secrets` on the host and to `/etc/sentinelops` on the SOC. They are never stored in the repository.
-
-## Validation and verified results
-
-Three kinds of tests are used, and the results below keep them apart:
-
-- **Unit:** offline CTI tests on sanitized fixtures.
-- **Synthetic replay:** sanitized event sequences fed to `wazuh-logtest`, one session per case.
-- **End-to-end:** activity on WEB-LNX01, checked against the alerts indexed in OpenSearch.
-
-No credential attack is run. The SSH brute-force scenario and the external-feed IP are replayed through journald with `logger`. All other end-to-end steps are genuine, harmless admin actions: a temporary account, a group change, sudo with a known or wrong password, file writes, HTTP and DNS requests.
-
-| Phase | Check | Type | Result |
-|-------|-------|------|--------|
-| P2 | Wazuh services, dashboard reachable from the host, agent active, default credentials rejected | end-to-end | verified |
-| P2 | Each log source indexed (SSH success/failure, sudo, auditd exec/connect, identity/config changes, FIM, nginx, DNS), normalized fields searchable | end-to-end | verified |
-| P3 | CTI pipeline: validation, dedup, attribution, expiry, cache fallback, offline mode, idempotency, rollback, enrichment | unit | 13/13 pass |
-| P3 | Correlation rules R1–R4: positive, negative and boundary cases, plus CTI matching | synthetic replay (logtest) | 23/23 pass |
-| P3 | R1–R5, CTI lab IP/domain/hash, external feed IP, unknown IoCs, enrichment | end-to-end (indexed alerts) | 15/15 pass |
-
-Measured in the final P3 run:
-
-- Event-to-alert latency was 3 ms to 2.1 s.
-- Live CTI ingestion took 18–23 s and retrieved 156 132 IPsum records. 20 484 passed the score ≥ 3 threshold, plus 5 Feodo records.
-- In total, 20 489 IP indicators were loaded, with 0 rejected and 0 duplicates. OTX was skipped because the key is missing.
-- A repeated run with unchanged lists did not restart the manager.
-
-Details are in [evidence/P3/README.md](evidence/P3/README.md).
-
-Raw outputs are in [evidence/](evidence/). They contain lab addresses only and no credentials.
-
-## Security considerations
-
-- The lab network is host-only. Only the SOC has NAT egress, for packages and feeds. The endpoint's NAT interface is disconnected after provisioning.
-- All Wazuh default credentials are rotated by script and verified to be rejected: OVA OS user, indexer users and API users. Agent enrollment requires a password. The SOC accepts SSH keys only, with the vendor key removed.
-- Secrets are kept outside Git: `/etc/sentinelops` with mode 0600 on the SOC, and a user-only folder on the host. `.gitignore` excludes `.env` files, keys, Wazuh install archives, VM files and course material.
-- Feed URLs are restricted to HTTPS, with response size limits and same-host pagination. Indicators are never contacted. The replayed feed IP appears only in a synthetic log line.
-- Lab-only test activity runs exclusively against the lab VMs.
-
-## Limitations and roadmap
-
-- No Windows endpoint yet, so registry monitoring (Sysmon) is outstanding.
-- Domain and hash feeds need an OTX API key. Without it, only IP feeds are active and domain/hash matching is shown with lab indicators.
-- Wazuh 4.14 loads CDB lists at manager start, so a list update restarts the manager. It happens at most every 12 h and only when the lists change.
-- Correlations rely on `if_matched_sid` with a single parent rule. Some variants are not covered: invalid-user SSH failures in R1 and `gpasswd` group changes in R3. See [docs/DETECTIONS.md](docs/DETECTIONS.md).
-- Roadmap:
-  - **P4:** dashboards, three IR playbooks, optional containment.
-  - **P5:** end-to-end demo scenario and final validation.
-
-Requirement traceability is in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md). Phase acceptance criteria are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Author
 
-Anasse Harki, ENSA Fès.
+Anasse Harki, ENSA Fès. Individual academic project, 2026.

@@ -49,3 +49,8 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# Archives (local exports, never published)
+*.rar
+*.zip
+*.7z

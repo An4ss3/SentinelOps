@@ -1,0 +1,4 @@
+               total        used        free      shared  buff/cache   available
+Mem:            1463         404         683           1         541        1059
+/dev/sda1        24G  2.0G   22G   9% /
+active active active active 

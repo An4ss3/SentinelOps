@@ -19,7 +19,7 @@ R5 is tested end-to-end only, because FIM events can't be injected into logtest.
 
 ## Measurements
 
-- Event-to-alert latency, measured as the alert timestamp minus the action time on WEB-LNX01: 3 to 2120 ms across the 12 positive checks of the final run. The FIM hash match took 3 ms, and R2 and R3 took about 2 s. Both hosts are NTP-synchronized to the SOC.
+- Event-to-alert latency, measured as the alert timestamp minus the action time on WEB-LNX01: 3 to 2120 ms across the 10 positive checks (with a latency value) of the final run. The FIM hash match took 3 ms, and R2 and R3 took about 2 s. Both hosts are NTP-synchronized to the SOC.
 - CTI ingestion on SOC, from live feeds via systemd:
   - Total duration 18 to 23 s, of which 13 to 19 s is the manager restart.
   - IPsum: 156 132 records retrieved, 135 648 below score 3, 20 484 accepted, 0 rejected, 0 duplicates.

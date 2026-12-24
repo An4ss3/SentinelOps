@@ -1,0 +1,92 @@
+{
+  "dashboard": "sentinelops-investigation-console",
+  "from": "'2026-12-23T21:34:10.121Z'",
+  "to": "'2026-12-23T21:39:29.727Z'",
+  "appState": "(query:(language:kuery,query:'data.srcip:\"10.10.10.66\" or data.cti.value:\"10.10.10.66\" or data.sentinelops_ar.ip:\"10.10.10.66\" or data.dstuser:inc0001 or data.srcuser:inc0001 or rule.groups:cti_enrichment or rule.id:(100104 or 100106 or 100212 or 100213)'))",
+  "finalState": {
+    "panels": 13,
+    "done": 0,
+    "loading": 1,
+    "url": "/app/dashboards"
+  },
+  "panels": [
+    {
+      "title": "Dashboard panel: Filters\nFilters",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Filters Filters Agent Select... Severity (rule.level) 3 13 Rule ID Select... Source IP Select... User (target) Select... User (source) Select... MITRE technique Select... IOC type (enriched) Select..."
+    },
+    {
+      "title": "Dashboard panel: Correlation alerts R1-R5\nCorrelation alerts R1-R5",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Correlation alerts R1-R5 Correlation alerts R1-R5 rule.id: Descending rule.description: Descending Count 100101 Row: 1, Column: 1: SentinelOps R2: newly created local account inc0001 authenticated within 10 min of creation Row: 1, Column: 2: 6"
+    },
+    {
+      "title": "Dashboard panel: Correlation alerts over time\nCorrelation alerts over time",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Correlation alerts over time Correlation alerts over time Alerts 0 1 2 3 4 21:34:30 21:35:00 21:35:30 21:36:00 21:36:30 21:37:00 21:37:30 21:38:00 21:38:30 21:39:00 timestamp per 5 seconds 100107 100101 100102 100103 100106 100104"
+    },
+    {
+      "title": "Dashboard panel: SSH authentication activity\nSSH authentication activity",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: SSH authentication activity SSH authentication activity Alerts 0 1 2 3 4 5 21:35:00 21:36:00 21:37:00 21:38:00 21:39:00 timestamp per 5 seconds Success Failure From IoC-listed source"
+    },
+    {
+      "title": "Dashboard panel: Privileged administrative activity\nPrivileged administrative activity",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Privileged administrative activity Privileged administrative activity rule.description: Descending data.srcuser: Descending Count Successful sudo executed. Row: 1, Column: 1: sentinel Row: 1, Column: 2: 5 Row: 1, Column: 3: Failed attempt to r"
+    },
+    {
+      "title": "Dashboard panel: File integrity monitoring\nFile integrity monitoring",
+      "renderComplete": "true",
+      "error": true,
+      "text": "Dashboard panel: File integrity monitoring File integrity monitoring No results found"
+    },
+    {
+      "title": "Dashboard panel: DNS queries (dnsmasq)\nDNS queries (dnsmasq)",
+      "renderComplete": "true",
+      "error": true,
+      "text": "Dashboard panel: DNS queries (dnsmasq) DNS queries (dnsmasq) No results found"
+    },
+    {
+      "title": "Dashboard panel: Outbound connections by binary (auditd)\nOutbound connections by binary (auditd)",
+      "renderComplete": "true",
+      "error": true,
+      "text": "Dashboard panel: Outbound connections by binary (auditd) Outbound connections by binary (auditd) No results found"
+    },
+    {
+      "title": "Dashboard panel: CTI matches (IoC list hits)\nCTI matches (IoC list hits)",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: CTI matches (IoC list hits) CTI matches (IoC list hits) rule.id: Descending rule.description: Descending data.srcip: Descending Count 100210 Row: 1, Column: 1: SentinelOps CTI [LAB indicator]: SSH activity from lab IoC IP 10.10.10.66 Row: 1, C"
+    },
+    {
+      "title": "Dashboard panel: Enriched indicator details\nEnriched indicator details",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Enriched indicator details Enriched indicator details 1–11 of 11 1 Time data.cti.type data.cti.value data.cti.sources data.cti.lab data.cti.rule_id data.cti.context data.cti.alert_id Dec 23, 2026 @ 21:38:56.417 ip 10.10.10.66 lab true 100211 l"
+    },
+    {
+      "title": "Dashboard panel: Containment actions (active response, reversible)\nContainment actions (active response, reversible)",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Containment actions (active response, reversible) Containment actions (active response, reversible) 1–25 of 25 1 Time rule.id agent.name data.sentinelops_ar.action data.sentinelops_ar.ip data.sentinelops_ar.reason data.sentinelops_ar.rule_id D"
+    },
+    {
+      "title": "Dashboard panel: Investigation timeline (oldest first)\nInvestigation timeline (oldest first)",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Investigation timeline (oldest first) Investigation timeline (oldest first) 1–42 of 42 1 Time rule.level rule.id agent.name rule.description data.srcip data.dstuser data.srcuser Dec 23, 2026 @ 21:34:15.365 8 100230 web-lnx01 SentinelOps contai"
+    },
+    {
+      "title": "Dashboard panel: Searchable alert table\nSearchable alert table",
+      "renderComplete": "true",
+      "error": false,
+      "text": "Dashboard panel: Searchable alert table Searchable alert table 1–50 of 69 1 2 Time rule.level rule.id agent.name rule.description data.srcip data.dstuser rule.mitre.id location Dec 23, 2026 @ 21:38:59.771 3 5903 web-lnx01 Group (or user) deleted from the syste"
+    }
+  ]
+}
