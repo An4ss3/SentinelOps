@@ -1,0 +1,7 @@
+{"step":"CreateKey","utc":"2026-12-25T00:17:51.8666386Z","lab_key":true,"value":null,"negative_key":false}
+{"step":"CreateValue","utc":"2026-12-25T00:18:31.7443316Z","lab_key":true,"value":"benign-1","negative_key":false}
+{"step":"ModifyValue","utc":"2026-12-25T00:19:11.7912698Z","lab_key":true,"value":"benign-2","negative_key":false}
+{"step":"DeleteValue","utc":"2026-12-25T00:19:51.8355630Z","lab_key":true,"value":null,"negative_key":false}
+{"step":"DeleteKey","utc":"2026-12-25T00:20:31.7594721Z","lab_key":false,"value":null,"negative_key":false}
+{"step":"Negative","utc":"2026-12-25T00:21:11.7831990Z","lab_key":false,"value":null,"negative_key":false}
+{"step":"cleanup","utc":"2026-12-25T00:21:11.7987798Z","lab_key":false,"value":null,"negative_key":false}

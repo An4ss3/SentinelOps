@@ -1,0 +1,63 @@
+# sudo journal since the incident start
+# collected 2026-12-25T00:02:26Z on web-lnx01
+$ bash -c journalctl _COMM=sudo --since '2026-12-24 23:59:47' -o short-iso --no-pager | grep -E 'inc0002|sentinel' | grep -v -E 'pam_unix\(sudo:session\)' | head -60
+2026-12-24T23:59:48+00:00 web-lnx01 sudo[3356]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/test -e /var/ossec/etc/sentinelops-containment.enabled
+2026-12-24T23:59:48+00:00 web-lnx01 sudo[3359]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-24T23:59:48+00:00 web-lnx01 sudo[3369]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/find /srv/lab -maxdepth 1 -regextype egrep -regex /srv/lab/(inc[0-9]{4}|p45)
+2026-12-24T23:59:49+00:00 web-lnx01 sudo[3434]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/test -e /var/ossec/etc/sentinelops-containment.enabled
+2026-12-24T23:59:49+00:00 web-lnx01 sudo[3437]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-24T23:59:49+00:00 web-lnx01 sudo[3447]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/find /srv/lab -maxdepth 1 -regextype egrep -regex /srv/lab/(inc[0-9]{4}|p45)
+2026-12-24T23:59:51+00:00 web-lnx01 sudo[3615]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/local/sbin/sentinelops-contain-mode disable
+2026-12-24T23:59:51+00:00 web-lnx01 sudo[3623]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/find /srv/lab -maxdepth 1 -regextype egrep -regex /srv/lab/(inc[0-9]{4}|p45)
+2026-12-24T23:59:51+00:00 web-lnx01 sudo[3625]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/ip addr del 10.10.10.66/32 dev lo
+2026-12-24T23:59:51+00:00 web-lnx01 sudo[3628]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/rm -rf /tmp/INC-[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]-forensics
+2026-12-24T23:59:51+00:00 web-lnx01 sudo[3631]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/test -e /var/ossec/etc/sentinelops-containment.enabled
+2026-12-24T23:59:51+00:00 web-lnx01 sudo[3634]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-24T23:59:52+00:00 web-lnx01 sudo[3751]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/userdel -r inc0002
+2026-12-24T23:59:52+00:00 web-lnx01 sudo[3753]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/ip addr del 10.10.10.66/32 dev lo
+2026-12-24T23:59:52+00:00 web-lnx01 sudo[3755]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/rm -rf /srv/lab/inc0002
+2026-12-24T23:59:52+00:00 web-lnx01 sudo[3758]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/ip addr add 10.10.10.66/32 dev lo
+2026-12-24T23:59:52+00:00 web-lnx01 sudo[3760]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/local/sbin/sentinelops-contain-mode disable
+2026-12-24T23:59:52+00:00 web-lnx01 sudo[3768]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-25T00:00:06+00:00 web-lnx01 sudo[3971]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-25T00:00:06+00:00 web-lnx01 sudo[3974]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/local/sbin/sentinelops-contain-mode enable
+2026-12-25T00:00:15+00:00 web-lnx01 sudo[4104]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash inc0002
+2026-12-25T00:00:15+00:00 web-lnx01 sudo[4114]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/chpasswd
+2026-12-25T00:00:17+00:00 web-lnx01 sudo[4120]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/su - inc0002 -c true
+2026-12-25T00:00:17+00:00 web-lnx01 sudo[4127]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo inc0002
+2026-12-25T00:00:19+00:00 web-lnx01 sudo[4194]: sentinel : PWD=/home/sentinel ; USER=inc0002 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/id
+2026-12-25T00:00:19+00:00 web-lnx01 sudo[4195]:  inc0002 : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/id
+2026-12-25T00:00:19+00:00 web-lnx01 sudo[4199]: sentinel : PWD=/home/sentinel ; USER=inc0002 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/true
+2026-12-25T00:00:19+00:00 web-lnx01 sudo[4200]: pam_unix(sudo:auth): authentication failure; logname=sentinel uid=1001 euid=0 tty= ruser=inc0002 rhost=  user=inc0002
+2026-12-25T00:00:21+00:00 web-lnx01 sudo[4200]: pam_unix(sudo:auth): auth could not identify password for [inc0002]
+2026-12-25T00:00:21+00:00 web-lnx01 sudo[4200]:  inc0002 : 1 incorrect password attempt ; PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/true
+2026-12-25T00:00:21+00:00 web-lnx01 sudo[4202]: sentinel : PWD=/home/sentinel ; USER=inc0002 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/true
+2026-12-25T00:00:21+00:00 web-lnx01 sudo[4203]: pam_unix(sudo:auth): authentication failure; logname=sentinel uid=1001 euid=0 tty= ruser=inc0002 rhost=  user=inc0002
+2026-12-25T00:00:24+00:00 web-lnx01 sudo[4203]: pam_unix(sudo:auth): auth could not identify password for [inc0002]
+2026-12-25T00:00:24+00:00 web-lnx01 sudo[4203]:  inc0002 : 1 incorrect password attempt ; PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/true
+2026-12-25T00:00:24+00:00 web-lnx01 sudo[4259]: sentinel : PWD=/home/sentinel ; USER=inc0002 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/true
+2026-12-25T00:00:24+00:00 web-lnx01 sudo[4260]: pam_unix(sudo:auth): authentication failure; logname=sentinel uid=1001 euid=0 tty= ruser=inc0002 rhost=  user=inc0002
+2026-12-25T00:00:26+00:00 web-lnx01 sudo[4260]: pam_unix(sudo:auth): auth could not identify password for [inc0002]
+2026-12-25T00:00:26+00:00 web-lnx01 sudo[4260]:  inc0002 : 1 incorrect password attempt ; PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/true
+2026-12-25T00:00:28+00:00 web-lnx01 sudo[4263]: sentinel : PWD=/home/sentinel ; USER=inc0002 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/id
+2026-12-25T00:00:28+00:00 web-lnx01 sudo[4264]:  inc0002 : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/id
+2026-12-25T00:02:11+00:00 web-lnx01 sudo[5460]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-25T00:02:11+00:00 web-lnx01 sudo[5465]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5524]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/bash -c 'printf \'%s\\n%s\\n\' \'{"version":1,"command":"add","parameters":{"alert":{"rule":{"id":"100211"},"data":{"srcip":"10.10.10.66"}}}}\' \'{"command":"continue"}\' | /var/ossec/active-response/bin/sentinelops-contain'
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5530]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/iptables -S INPUT
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5539]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/install -d -m 0750 /srv/lab/inc0002
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5542]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/install -m 0640 /home/sentinel/sentinelops/cti/lab/lab-ioc-sample.txt /srv/lab/inc0002/payload.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5547]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-1.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5550]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-2.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5553]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-3.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5556]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-4.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5559]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-5.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5562]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-6.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5565]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-7.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5568]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-8.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5571]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-9.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5574]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-10.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5577]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-11.txt
+2026-12-25T00:02:16+00:00 web-lnx01 sudo[5580]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-12.txt
+2026-12-25T00:02:22+00:00 web-lnx01 sudo[5744]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-1.txt
+2026-12-25T00:02:22+00:00 web-lnx01 sudo[5747]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0002/doc-2.txt

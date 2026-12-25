@@ -1,0 +1,5 @@
+# Switch WIN-SRV01 -> WEB-LNX01, 2026-12-24T21:00:55.4421518+00:00
+stop WIN-SRV01 rc=0
+start WEB-LNX01 rc=0
+Total running VMs: 2 | %USERPROFILE%\SentinelOps-lab\vms\SOC-WAZUH\SOC-WAZUH.vmx | %USERPROFILE%\SentinelOps-lab\vms\WEB-LNX01\WEB-LNX01.vmx
+after 158s:    ID: 001, Name: web-lnx01, IP: any, Active |    ID: 002, Name: win-srv01, IP: any, Active

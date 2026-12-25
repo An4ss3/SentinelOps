@@ -1,0 +1,126 @@
+# P5 activation diagnostics, 2026-12-25T00:15:25.4111691+00:00 (host: VMware NAT Service=Running, VMnetDHCP=Stopped/Disabled, unchanged)
+## offline
+== licence (slmgr /dlv, /xpr)
+Name: Windows(R), ServerStandardEval edition
+Description: Windows(R) Operating System, TIMEBASED_EVAL channel
+Activation ID: c1a197b6-ba5e-4394-b9bf-b659a6c1b873
+Partial Product Key: W8JDY
+License Status: Initial grace period
+Time remaining: 14334 minute(s) (10 day(s))
+Remaining Windows rearm count: 6
+Trusted time: 12/25/2026 4:09:24 AM
+Windows(R), ServerStandardEval edition:
+    Initial grace period ends 1/3/2027 11:09:31 PM
+== clock
+utc_now=2026-12-25T00:15:31.7902897Z
+Stratum: 0 (unspecified) | Last Successful Sync Time: unspecified | Source: Local CMOS Clock
+== software protection service and recent licensing events
+sppsvc=Running start=Automatic
+2026-12-25T00:14:59.7501560Z id=8198 License Activation (slui.exe) failed with the following error code: hr=0x8007139F Command-line arguments: RuleId=31e71c49-8da7-4a2f-ad92-45d98a1c79ba;Action=Aut
+2026-12-25T00:14:59.7348615Z id=1003 The Software Protection service has completed licensing status check. Application Id=55c92734-d682-4d71-983e-d6ec3f16059f Licensing Status= 1: c1a197b6-ba5e-439
+2026-12-25T00:14:59.6556434Z id=8208 Acquisition of genuine ticket failed (hr=0x80072EE7) for template Id {99d92734-d682-4d71-983e-d6ec3f16059f}
+ForEach-Object : Exception calling "Substring" with "2" argument(s): "Index and length must refer to a location within 
+the string.
+Parameter name: length"
+At C:\SentinelOps\step.ps1:18 char:5
++     ForEach-Object { '{0:o} id={1} {2}' -f $_.TimeCreated.ToUniversal ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [ForEach-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentOutOfRangeException,Microsoft.PowerShell.Commands.ForEachObjectCommand
+ 
+## online (NAT NIC connected rc=0)
+== licence (slmgr /dlv, /xpr)
+Name: Windows(R), ServerStandardEval edition
+Description: Windows(R) Operating System, TIMEBASED_EVAL channel
+Activation ID: c1a197b6-ba5e-4394-b9bf-b659a6c1b873
+Partial Product Key: W8JDY
+License Status: Initial grace period
+Time remaining: 14334 minute(s) (10 day(s))
+Remaining Windows rearm count: 6
+Trusted time: 12/25/2026 4:09:39 AM
+Windows(R), ServerStandardEval edition:
+    Initial grace period ends 1/3/2027 11:09:46 PM
+== clock
+utc_now=2026-12-25T00:15:46.5182686Z
+Stratum: 4 (secondary reference - syncd by (S)NTP) | ReferenceId: 0x0A0A0A0A (source IP:  10.10.10.10) | Last Successful Sync Time: 12/25/2026 12:15:43 AM | Source: 10.10.10.10 
+== software protection service and recent licensing events
+sppsvc=Running start=Automatic
+2026-12-25T00:15:36.7047800Z id=8198 License Activation (slui.exe) failed with the following error code: hr=0x8007139F Command-line arguments: RuleId=31e71c49-8da7-4a2f-ad92-45d98a1c79ba;Action=Aut
+2026-12-25T00:15:36.6889801Z id=1003 The Software Protection service has completed licensing status check. Application Id=55c92734-d682-4d71-983e-d6ec3f16059f Licensing Status= 1: c1a197b6-ba5e-439
+2026-12-25T00:15:36.6266199Z id=8208 Acquisition of genuine ticket failed (hr=0x80072EE7) for template Id {99d92734-d682-4d71-983e-d6ec3f16059f}
+ForEach-Object : Exception calling "Substring" with "2" argument(s): "Index and length must refer to a location within 
+the string.
+Parameter name: length"
+At C:\SentinelOps\step.ps1:18 char:5
++     ForEach-Object { '{0:o} id={1} {2}' -f $_.TimeCreated.ToUniversal ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [ForEach-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentOutOfRangeException,Microsoft.PowerShell.Commands.ForEachObjectCommand
+ 
+NAT NIC disconnected rc=0 at 2026-12-25T00:15:48.1683793Z
+after: default_routes=0 ethernet1=Disconnected
+
+## online, run 2 (first online run stopped on a script error before the NAT part), 2026-12-25T00:16:31.3263734+00:00
+NAT NIC connected rc=0
+== licence (slmgr /dlv, /xpr)
+Name: Windows(R), ServerStandardEval edition
+Description: Windows(R) Operating System, TIMEBASED_EVAL channel
+Activation ID: c1a197b6-ba5e-4394-b9bf-b659a6c1b873
+Partial Product Key: W8JDY
+License Status: Initial grace period
+Time remaining: 14333 minute(s) (10 day(s))
+Remaining Windows rearm count: 6
+Trusted time: 12/25/2026 4:10:38 AM
+Windows(R), ServerStandardEval edition:
+    Initial grace period ends 1/3/2027 11:09:45 PM
+== clock
+utc_now=2026-12-25T00:16:45.7839497Z
+Stratum: 4 (secondary reference - syncd by (S)NTP) | ReferenceId: 0x0A0A0A0A (source IP:  10.10.10.10) | Last Successful Sync Time: 12/25/2026 12:15:43 AM | Source: 10.10.10.10 
+== software protection service and recent licensing events
+sppsvc=Running start=Automatic
+2026-12-25T00:16:35.2306614Z id=8198 License Activation (slui.exe) failed with the following error code: hr=0x8007139F Command-line arguments: RuleId=31e71c49-8da7-4a2f-ad92-45d98a1c79ba;Action=Aut
+2026-12-25T00:16:35.2306614Z id=1003 The Software Protection service has completed licensing status check. Application Id=55c92734-d682-4d71-983e-d6ec3f16059f Licensing Status= 1: c1a197b6-ba5e-439
+2026-12-25T00:16:35.1518708Z id=8208 Acquisition of genuine ticket failed (hr=0x80072EE7) for template Id {99d92734-d682-4d71-983e-d6ec3f16059f}
+2026-12-25T00:16:35.1518708Z id=8200 License acquisition failure details. hr=0x80072EE7
+2026-12-25T00:15:36.7047800Z id=8198 License Activation (slui.exe) failed with the following error code: hr=0x8007139F Command-line arguments: RuleId=31e71c49-8da7-4a2f-ad92-45d98a1c79ba;Action=Aut
+2026-12-25T00:15:36.6889801Z id=1003 The Software Protection service has completed licensing status check. Application Id=55c92734-d682-4d71-983e-d6ec3f16059f Licensing Status= 1: c1a197b6-ba5e-439
+2026-12-25T00:15:36.6266199Z id=8208 Acquisition of genuine ticket failed (hr=0x80072EE7) for template Id {99d92734-d682-4d71-983e-d6ec3f16059f}
+2026-12-25T00:15:36.6266199Z id=8200 License acquisition failure details. hr=0x80072EE7
+2026-12-25T00:14:59.7501560Z id=8198 License Activation (slui.exe) failed with the following error code: hr=0x8007139F Command-line arguments: RuleId=31e71c49-8da7-4a2f-ad92-45d98a1c79ba;Action=Aut
+2026-12-25T00:14:59.7348615Z id=1003 The Software Protection service has completed licensing status check. Application Id=55c92734-d682-4d71-983e-d6ec3f16059f Licensing Status= 1: c1a197b6-ba5e-439
+2026-12-25T00:14:59.6556434Z id=8208 Acquisition of genuine ticket failed (hr=0x80072EE7) for template Id {99d92734-d682-4d71-983e-d6ec3f16059f}
+2026-12-25T00:14:59.6556434Z id=8200 License acquisition failure details. hr=0x80072EE7
+== winhttp proxy
+Current WinHTTP proxy settings:     Direct access (no proxy server).
+== temporary NAT configuration
+nat_nic=Up
+default_route=192.168.80.2 if6
+dns activation-v2.sls.microsoft.com -> 48.192.1.64 tcp443=True
+dns validation-v2.sls.microsoft.com -> 48.192.1.64 tcp443=True
+dns go.microsoft.com -> 2.17.154.172 tcp443=True
+dns crl.microsoft.com -> 150.171.109.82 tcp80=True
+== activation attempt 1 (slmgr /ato)
+Activating Windows(R), ServerStandardEval edition (c1a197b6-ba5e-4394-b9bf-b659a6c1b873) ...
+Product activated successfully.
+== restart of the Software Protection service, then activation attempt 2
+sppsvc=Running
+Activating Windows(R), ServerStandardEval edition (c1a197b6-ba5e-4394-b9bf-b659a6c1b873) ...
+Product activated successfully.
+== result
+License Status: Licensed
+Windows(R), ServerStandardEval edition:
+    Timebased activation will expire 6/23/2027 12:17:13 AM
+2026-12-25T00:17:13.6156485Z id=1003 The Software Protection service has completed licensing status check. Application Id=55c92734-d682-4d71-983e-d6ec3f16059f Licensing Status= 1: c1a197b6-ba5e-4394-b9bf-b659a6c1b873, 1, 1 [(0 [0x0000000
+2026-12-25T00:17:13.5532391Z id=1037 Time-based license remaining validity time 259200 minutes.
+2026-12-25T00:17:13.5532391Z id=1003 The Software Protection service has completed licensing status check. Application Id=55c92734-d682-4d71-983e-d6ec3f16059f Licensing Status= 1: c1a197b6-ba5e-4394-b9bf-b659a6c1b873, 1, 0 [(0 [0x0000000
+2026-12-25T00:17:13.5376834Z id=1033 These policies are being excluded since they are only defined with override-only attribute. Policy Names=(Security-SPP-Reserved-EnableNotificationMode) App Id=55c92734-d682-4d71-983e-d6ec3f16059f Sku 
+2026-12-25T00:17:13.5376834Z id=1034 Duplicate definition of policy found. Policy name=Security-SPP-Reserved-LicenseProperties Priority=100
+2026-12-25T00:17:13.4430442Z id=12304 Successfully acquired genuine ticket for template Id {99d92734-d682-4d71-983e-d6ec3f16059f}
+2026-12-25T00:17:13.4430442Z id=12305 Genuine state set to genuine for application Id 55c92734-d682-4d71-983e-d6ec3f16059f
+2026-12-25T00:17:12.7690270Z id=20489 Genuine validation data collection ended. 
+2026-12-25T00:17:12.7368337Z id=1033 These policies are being excluded since they are only defined with override-only attribute. Policy Names=(Security-SPP-Reserved-EnableNotificationMode) App Id=55c92734-d682-4d71-983e-d6ec3f16059f Sku 
+2026-12-25T00:17:12.7368337Z id=1034 Duplicate definition of policy found. Policy name=Security-SPP-Reserved-LicenseProperties Priority=100
+== rollback of the temporary NAT configuration
+rollback done
+NAT NIC disconnected rc=0 at 2026-12-25T00:17:15.3134112Z
+after: default_routes=0 ethernet1=Disconnected

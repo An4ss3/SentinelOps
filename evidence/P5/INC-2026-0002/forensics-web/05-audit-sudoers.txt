@@ -1,0 +1,4 @@
+# auditd sudoers changes
+# collected 2026-12-25T00:02:26Z on web-lnx01
+$ bash -c sudo ausearch -k sudoers -ts 12/24/2026 23:59:47 -i 2>&1 | head -40
+Error parsing start date (12/24/2026)

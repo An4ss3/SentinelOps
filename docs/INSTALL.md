@@ -69,3 +69,30 @@ python analysis\evaluate.py                                                     
 - Disconnect WEB-LNX01 from NAT when updates are done: `vmrun -T ws disconnectNamedDevice <vmx> ethernet1`.
 - Snapshot both VMs `P2-baseline` powered off (disk only, no memory).
 - Optional disk reclaim on SOC: `sudo vmware-toolbox-cmd disk shrink /` (needs temporary free host space ≈ guest free space).
+
+## 6. Windows endpoint WIN-SRV01 (P4.6, user, no admin)
+
+Run it **instead of** WEB-LNX01 (`vmrun -T ws stop <WEB vmx> soft` first). Needs about 7 GB of disk for the VM and the 4.7 GB ISO.
+
+1. Media in `%USERPROFILE%\SentinelOps-lab\media\`: `SERVER_EVAL_x64FRE_en-us.iso` (Microsoft Evaluation Center, Windows Server 2022, record its SHA256), `wazuh-agent-4.14.12-1.msi` (packages.wazuh.com) and `sysmon\sysmon64.exe` (Sysinternals `Sysmon.zip`). Check the Authenticode signature of the MSI and Sysmon with `Get-AuthenticodeSignature`.
+2. Create and install:
+   ```powershell
+   cd infra\win-srv01
+   .\New-WinVM.ps1 -Create      # VM + unattended install; accept the Microsoft licence terms in the VMware console
+   ```
+   Setup, the first logon (lab IP, NTP, VMware Tools) and its reboot run unattended (about 10 minutes). Check with `vmrun -T ws checkToolsState` and `ping 10.10.10.30`.
+3. Remove the install media: `.\New-WinVM.ps1 -Finalize`, then `.\Invoke-Win.ps1 -Command 'Remove-Item C:\Windows\Panther\unattend.xml'`. Snapshot `P46-installed` powered off.
+4. Sysmon and agent (the switch records the operator's acceptance of the Sysinternals licence):
+   ```powershell
+   New-Item -ItemType Directory -Force $env:TEMP\enroll | Out-Null
+   Copy-Item $env:USERPROFILE\SentinelOps-lab\secrets\authd.pass $env:TEMP\enroll\enroll.pass   # temporary, deleted in the guest
+   .\Invoke-Win.ps1 -File .\provision-win.ps1 -Arguments '-AcceptSysinternalsEula' -CopyFiles `
+     $env:USERPROFILE\SentinelOps-lab\media\sysmon\sysmon64.exe, .\sysmon-sentinelops.xml, `
+     $env:USERPROFILE\SentinelOps-lab\media\wazuh-agent-4.14.12-1.msi, $env:TEMP\enroll\enroll.pass
+   Remove-Item $env:TEMP\enroll -Recurse
+   ```
+   The group configuration (`wazuh/shared/win-srv`) and rules 9140 are deployed by `Deploy-Lab.ps1 -Step DeployDetection`.
+5. Validate (about 6 minutes): `.\Test-Registry.ps1`, then on SOC-WAZUH `sudo python3 ~/sentinelops/infra/validate/p46-validate.py <from> <to>` with the printed window, and `sudo python3 ~/sentinelops/wazuh/tests/replay_eventchannel.py ~/sentinelops/wazuh/tests/windows-cases.json`.
+6. Evaluation activation (done 2026-12-25, valid until 2027-06-23): `vmrun -T ws connectNamedDevice <vmx> ethernet1`, then `.\Invoke-Win.ps1 -File .\activation-diag.ps1 -Arguments '-Online'` (temporary 192.168.80.30/24, gateway and DNS 192.168.80.2 because the host VMware DHCP service is disabled, `slmgr /ato`, automatic rollback), then `vmrun -T ws disconnectNamedDevice <vmx> ethernet1`.
+
+If VMware Tools is not running, `winrm_ntlm.py` reaches the guest's default WinRM listener with the stored password (no host WinRM change) and `Send-WinKeys.ps1` sends single keys to the console.

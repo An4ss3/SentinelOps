@@ -1,0 +1,3 @@
+# commands executed by the account (auditd exec_user, auid=1001)
+# collected 2026-12-25T00:02:26Z on web-lnx01
+$ bash -c sudo ausearch -k exec_user -ua 1001 -ts 12/24/2026 23:59:47 -i 2>&1 | grep -E 'type=EXECVE|type=SYSCALL' | sed -E 's/ (a[4-9]|a[1-9][0-9])=[^ ]*//g' | head -60

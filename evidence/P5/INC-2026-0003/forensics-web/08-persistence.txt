@@ -1,0 +1,6 @@
+# persistence checks: SSH keys, crontab, enabled units added today
+# collected 2026-12-25T00:10:11Z on web-lnx01
+$ bash -c sudo ls -la /home/inc0003/.ssh 2>&1; sudo crontab -l -u inc0003 2>&1; systemctl list-unit-files --state=enabled --no-legend | wc -l; sudo find /etc/systemd/system -newermt '2026-12-25 00:07:08' -type f 2>/dev/null | head
+ls: cannot access '/home/inc0003/.ssh': No such file or directory
+no crontab for inc0003
+82

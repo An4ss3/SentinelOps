@@ -1,0 +1,15 @@
+# win-srv01 alerts since 2026-12-25T00:17:30Z (demo start), by rule (SCA 19007-19009 lines hidden)
+    69   67022  L3   Non network or service local logon.
+    69   67028  L3   Special privileges assigned to new logon.
+    69   67023  L3   Non service account logged off.
+    19     594  L5   Registry Key Integrity Checksum Changed
+    13     750  L5   Registry Value Integrity Checksum Changed
+     7     598  L5   Registry Key Entry Added to the System
+     3  100040  L3   Windows process created: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powersh
+     3     752  L5   Registry Value Entry Added to the System
+     2  100040  L3   Windows process created: C:\\Windows\\System32\\taskhostw.exe by NT AUTHORITY\\S
+     2  100040  L3   Windows process created: C:\\Windows\\System32\\wermgr.exe by NT AUTHORITY\\SYST
+     2  100043  L5   Windows registry (Sysmon 13): value set HKLM\\SOFTWARE\\SentinelOpsLab\\P46Demo\
+     2  100040  L3   Windows process created: C:\\Windows\\System32\\MoUsoCoreWorker.exe by NT AUTHOR
+     1   60642  L3   Software protection service scheduled successfully.
+     1  100042  L5   Windows registry (Sysmon 12): CreateKey HKLM\\SOFTWARE\\SentinelOpsLab\\P46Demo

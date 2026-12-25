@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
-# SentinelOps incident exercise INC-2026-0001 - activity executed on WEB-LNX01 as user "sentinel" (sudo).
+# SentinelOps incident exercise (INC-2026-0001 in P4, one new identifier per run since P5: INC and ACC from the
+# environment, set by scripts/demo.ps1) - activity executed on WEB-LNX01 as user "sentinel" (sudo).
 # Harmless and reversible. Evidence classes (see docs/EXERCISE.md):
 #   REPLAY  = synthetic journald lines (logger) because credential attacks are not run
 #   LAB     = laboratory indicators (10.10.10.66 alias on lo, c2-test.sentinelops.invalid, hash of a benign file)
 #   GENUINE = real local actions (account, group, sudo, files, HTTP, DNS)
 # Prints "MARK <epoch_ms> <step>" and "INFO key=value" lines consumed by infra/exercise/validate-exercise.py.
 set -uo pipefail
-INC="INC-2026-0001"; ACC=inc0001; LABIP=10.10.10.66; LABDOM=c2-test.sentinelops.invalid
-DIR=/srv/lab/inc0001; SAMPLE="$HOME/sentinelops/cti/lab/lab-ioc-sample.txt"; BIN=/var/ossec/active-response/bin/sentinelops-contain
+INC="${INC:-INC-2026-0001}"; ACC="${ACC:-inc0001}"; LABIP=10.10.10.66; LABDOM=c2-test.sentinelops.invalid
+[[ "$ACC" =~ ^inc[0-9]{4}$ ]] || { echo "invalid ACC" >&2; exit 2; }
+# FORENSICS_WAIT > 0: before eradication, wait (at most that many seconds) for /tmp/$ACC.forensics-done, written by
+# the demo after evidence collection (PB01 section 4 runs while the account and files still exist)
+FORENSICS_WAIT="${FORENSICS_WAIT:-0}"; FLAG_DONE="/tmp/$ACC.forensics-done"
+DIR=/srv/lab/$ACC; SAMPLE="$HOME/sentinelops/cti/lab/lab-ioc-sample.txt"; BIN=/var/ossec/active-response/bin/sentinelops-contain
 RELEASE_WAIT="${RELEASE_WAIT:-200}"
 mark() { echo "MARK $(date +%s%3N) $1"; }
 info() { echo "INFO $*"; }
@@ -84,6 +89,14 @@ mark S8-release-observed
 # demonstration mode off BEFORE the connectivity probe, otherwise the probe (a lab-IoC request) is blocked again
 sudo sentinelops-contain-mode disable >/dev/null
 info "released=$released release_wait_s=$(( $(date +%s) - t1 )) http_after_release=$(http_from_lab)"
+
+# ---- Evidence collection hold (P5): eradication only after the forensic collection, or after FORENSICS_WAIT seconds
+if [ "$FORENSICS_WAIT" -gt 0 ]; then
+  t2=$(date +%s)
+  while [ ! -e "$FLAG_DONE" ] && [ $(( $(date +%s) - t2 )) -lt "$FORENSICS_WAIT" ]; do sleep 2; done
+  info "forensics_hold=$([ -e "$FLAG_DONE" ] && echo done || echo timeout) forensics_wait_s=$(( $(date +%s) - t2 ))"
+  rm -f "$FLAG_DONE"; mark S8b-forensics-done
+fi
 
 # ---- Recovery: remove the abused account, files and demonstration mode; verify
 sleep 5

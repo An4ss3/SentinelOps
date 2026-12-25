@@ -1,0 +1,10 @@
+# Host resources sampled every 30 s during the final rehearsal (SOC + WEB), UTC
+00:08:16 ram_available_mb=1 651 commit_used_gb=32,9 cpu_load_pct=36 vmware_vmx_ws_mb=3 648
+00:08:47 ram_available_mb=1 551 commit_used_gb=32,9 cpu_load_pct=18 vmware_vmx_ws_mb=3 652
+00:09:19 ram_available_mb=1 777 commit_used_gb=32,5 cpu_load_pct=20 vmware_vmx_ws_mb=3 656
+00:09:50 ram_available_mb=1 782 commit_used_gb=32,5 cpu_load_pct=27 vmware_vmx_ws_mb=3 712
+00:10:22 ram_available_mb=1 975 commit_used_gb=32,5 cpu_load_pct=0 vmware_vmx_ws_mb=3 720
+00:10:53 ram_available_mb=1 936 commit_used_gb=32,6 cpu_load_pct=12 vmware_vmx_ws_mb=3 724
+00:11:24 ram_available_mb=2 005 commit_used_gb=32,6 cpu_load_pct=15 vmware_vmx_ws_mb=3 733
+00:11:56 ram_available_mb=2 059 commit_used_gb=32,6 cpu_load_pct=2 vmware_vmx_ws_mb=3 740
+00:12:27 ram_available_mb=2 209 commit_used_gb=32,4 cpu_load_pct=2 vmware_vmx_ws_mb=3 747

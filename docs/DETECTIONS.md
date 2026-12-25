@@ -56,3 +56,15 @@ The counts below come from the last ValidateP3 run in `evidence/P3/`. Test types
 - **End-to-end:** activity on WEB-LNX01, then a check of the alert indexed in OpenSearch. R1 and the CTI feed IP are replayed through journald with `logger`, because no credential attack is allowed. The other steps are genuine admin actions.
 
 See `evidence/P3/README.md` for the result table.
+
+## Windows coverage (P4.6)
+
+| ID | Event | Level | MITRE | Validation |
+|----|-------|-------|-------|------------|
+| 100040 | Sysmon 1 process creation (also children of stock level-0 rules 92025/92028/92042/92069) | 3 | — (visibility) | live + replay of a real event |
+| 100041 | Sysmon 3 network connection (also children of 92101/92108) | 3 | — (visibility) | replay of a real event |
+| 100042 / 100043 / 100044 | Sysmon 12 / 13 / 14 on `HKLM\SOFTWARE\SentinelOpsLab` | 5 | — (lab key) | live 14/14 (P4.6) and 13/13 (P5); 100044 by derived replay |
+| 100045 | Sysmon 13 value set under `...\CurrentVersion\Run(Once)` (child of stock 92300) | 10 | T1547.001 | labelled replay only (no live write to autostart keys) |
+| stock 60122, 594-598, 750-752 | Security 4625, registry FIM keys and values | 5 | stock | live |
+
+Cases: `wazuh/tests/windows-cases.json` (built from real exported events by `make_windows_cases.py`), replayed through analysisd by `replay_eventchannel.py` because `wazuh-logtest` cannot decode eventchannel events. Details: [WINDOWS_MONITORING.md](WINDOWS_MONITORING.md).

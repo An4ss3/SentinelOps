@@ -1,0 +1,56 @@
+# WIN-SRV01 health, 2026-12-24T20:27:56.4394080+00:00 (guest, via vmrun guest operations)
+os=Microsoft Windows Server 2022 Standard Evaluation build 20348 install=2026-12-24T19:03:25.0000000Z
+eval_licence=Name: Windows(R), ServerStandardEval edition | Description: Windows(R) Operating System, TIMEBASED_EVAL channel | License Status: Initial grace period | Time remaining: 14367 minute(s) (10 day(s))
+mem_total_MB=2047 mem_free_MB=1243
+disk_C_used_GB=7.3 free_GB=32.7
+ip=169.254.117.244/16 if=Ethernet1
+ip=10.10.10.30/24 if=LAB
+gateway_routes=0
+nic LAB 00-50-56-10-10-30 Up
+nic Ethernet1 00-50-56-10-80-30 Disconnected
+svc sysmon64 Running Automatic
+svc SysmonDrv Running Boot
+svc VMTools Running Automatic
+svc WazuhSvc Running Automatic
+sysmon_version=15.31.0.0
+sysmon_log_events=138
+sysmon_config_sha256=F044601A2FCBEE288DCC2E98156A2FE6689AE229A7E70871EDD6F73F6CEC8AA9
+wazuh_agent_version={
+    "version": "4.14.12",
+    "stage": "rc2",
+    "commit": "885499b"
+}
+
+w32tm: Stratum: 4 (secondary reference - syncd by (S)NTP) | ReferenceId: 0x0A0A0A0A (source IP:  10.10.10.10) | Last Successful Sync Time: 12/24/2026 8:26:16 PM | Source: 10.10.10.10 
+enroll_pass_left=False panther_unattend_left=False
+
+# manager (SOC-WAZUH)
+   Agent ID:   002
+   Agent Name: win-srv01
+   IP address: any
+   Status:     Active
+   Operating system:    Microsoft Windows Server 2022 Standard Evaluation
+   Client version:      Wazuh v4.14.12
+   Last keep alive:     1798144069
+The agent 'win-srv01' with ID '002' belongs to groups: win-srv.
+
+Wazuh agent_control. List of available agents:
+   ID: 000, Name: soc-wazuh (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: web-lnx01, IP: any, Disconnected
+   ID: 002, Name: win-srv01, IP: any, Active
+
+List of agentless devices:
+
+
+# network
+ping 10.10.10.30 from host: 0 ms
+ping 10.10.10.30 from host: 0 ms
+ping 10.10.10.30 from host: 0 ms
+Test-Connection : Generic failure 
+At C:\SentinelOps\step.ps1:1 char:134
++ ... must fail, no gateway): ' + (Test-Connection 8.8.8.8 -Count 1 -Quiet)
++                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [Test-Connection], ManagementException
+    + FullyQualifiedErrorId : TestConnectionException,Microsoft.PowerShell.Commands.TestConnectionCommand
+ 
+guest ping SOC 10.10.10.10: True; guest ping 8.8.8.8 (must fail, no gateway): False

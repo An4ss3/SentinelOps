@@ -1,0 +1,13 @@
+# network: lab alias, established TCP, containment rule
+# collected 2026-12-25T00:02:26Z on web-lnx01
+$ bash -c ip -4 addr show lo; ss -tn state established | head -20; sudo iptables -S INPUT | grep -E 'SENTINELOPS|^-P'
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet 10.10.10.66/32 scope global lo
+       valid_lft forever preferred_lft forever
+Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+0      0        10.10.10.20:22      10.10.10.1:57700       
+0      0        10.10.10.20:37905  10.10.10.10:1514        
+-P INPUT ACCEPT
+-A INPUT -s 10.10.10.66/32 -m comment --comment SENTINELOPS-CONTAIN -j DROP

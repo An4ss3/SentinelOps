@@ -1,0 +1,31 @@
+{"id": "R1-pos-1", "rule": "100100", "kind": "positive", "result": "PASS", "expected": "100100", "got": "100100", "sequence": ["5760", "5760", "5760", "5760", "5760", "100100"]}
+{"id": "R1-pos-2-several-accounts", "rule": "100100", "kind": "positive", "result": "PASS", "expected": "100100", "got": "100100", "sequence": ["5760", "5760", "5760", "5760", "5760", "100100"]}
+{"id": "R1-neg-no-failures", "rule": "100100", "kind": "negative", "result": "PASS", "expected": "5715", "got": "5715", "sequence": ["5715"]}
+{"id": "R1-bnd-threshold-4", "rule": "100100", "kind": "boundary", "result": "PASS", "expected": "5715", "got": "5715", "sequence": ["5760", "5760", "5760", "5760", "5715"]}
+{"id": "R1-bnd-other-source", "rule": "100100", "kind": "boundary", "result": "PASS", "expected": "5715", "got": "5715", "sequence": ["5760", "5760", "5760", "5760", "5760", "5715"]}
+{"id": "R1b-pos-lab-source", "rule": "100107", "kind": "positive", "result": "PASS", "expected": "100107", "got": "100107", "sequence": ["100210", "100210", "100210", "100210", "100210", "100107"]}
+{"id": "R1b-neg-single-success", "rule": "100107", "kind": "negative", "result": "PASS", "expected": "100210", "got": "100210", "sequence": ["100210"]}
+{"id": "R1b-bnd-threshold-4", "rule": "100107", "kind": "boundary", "result": "PASS", "expected": "100210", "got": "100210", "sequence": ["100210", "100210", "100210", "100210", "100210"]}
+{"id": "R1b-pos-feed-source", "rule": "100108", "kind": "positive", "result": "PASS", "expected": "100108", "got": "100108", "sequence": ["100200", "100200", "100200", "100200", "100200", "100108"]}
+{"id": "R1b-precedence-over-R2", "rule": "100107", "kind": "boundary", "result": "PASS", "expected": "100107", "got": "100107", "sequence": ["5902", "100210", "100210", "100210", "100210", "100210", "100107"]}
+{"id": "R2-pos-su", "rule": "100101", "kind": "positive", "result": "PASS", "expected": "100101", "got": "100101", "sequence": ["5902", "100101"]}
+{"id": "R2-pos-ssh", "rule": "100101", "kind": "positive", "result": "PASS", "expected": "100101", "got": "100101", "sequence": ["5902", "100101"]}
+{"id": "R2-neg-existing-account", "rule": "100101", "kind": "negative", "result": "PASS", "expected": "5501", "got": "5501", "sequence": ["5501"]}
+{"id": "R2-bnd-other-account", "rule": "100101", "kind": "boundary", "result": "PASS", "expected": "not 100101", "got": "5501", "sequence": ["5902", "5501"]}
+{"id": "R3-pos-usermod", "rule": "100102", "kind": "positive", "result": "PASS", "expected": "100102", "got": "100102", "sequence": ["2947", "2947", "100102"]}
+{"id": "R3-neg-unprivileged-group", "rule": "100102", "kind": "negative", "result": "PASS", "expected": "not 100102", "got": "5403", "sequence": ["2946", "5403"]}
+{"id": "R3-bnd-other-account", "rule": "100102", "kind": "boundary", "result": "PASS", "expected": "not 100102", "got": "5403", "sequence": ["2947", "5403"]}
+{"id": "R4-pos", "rule": "100103", "kind": "positive", "result": "PASS", "expected": "100103", "got": "100103", "sequence": ["5401", "5401", "5401", "100103"]}
+{"id": "R4-neg-success-only", "rule": "100103", "kind": "negative", "result": "PASS", "expected": "not 100103", "got": "5403", "sequence": ["5403"]}
+{"id": "R4-bnd-threshold-2", "rule": "100103", "kind": "boundary", "result": "PASS", "expected": "not 100103", "got": "5403", "sequence": ["5401", "5401", "5403"]}
+{"id": "R4-bnd-other-user", "rule": "100103", "kind": "boundary", "result": "PASS", "expected": "not 100103", "got": "5403", "sequence": ["5401", "5401", "5401", "5403"]}
+{"id": "R4-precedence-after-R3-context", "rule": "100103", "kind": "boundary", "result": "PASS", "expected": "100103", "got": "100103", "sequence": ["2947", "5401", "5401", "5401", "100103"]}
+{"id": "CTI-lab-ip-web", "rule": "100211", "kind": "positive", "result": "PASS", "expected": "100211", "got": "100211", "sequence": ["100211"]}
+{"id": "CTI-unknown-ip-web", "rule": "100211", "kind": "negative", "result": "PASS", "expected": "100030", "got": "100030", "sequence": ["100030"]}
+{"id": "CTI-lab-domain", "rule": "100212", "kind": "positive", "result": "PASS", "expected": "100212", "got": "100212", "sequence": ["100212"]}
+{"id": "CTI-unknown-domain", "rule": "100212", "kind": "negative", "result": "PASS", "expected": "100020", "got": "100020", "sequence": ["100020"]}
+{"id": "CTI-feed-ip-ssh", "rule": "100200", "kind": "positive", "result": "PASS", "expected": "100200", "got": "100200", "sequence": ["100200"]}
+{"id": "CTI-feed-domain", "rule": "100202", "kind": "positive", "result": "PASS", "expected": "100202", "got": "100202", "sequence": ["100202"]}
+{"id": "CTI-feed-domain-subdomain-not-matched", "rule": "100202", "kind": "boundary", "result": "PASS", "expected": "100020", "got": "100020", "sequence": ["100020"]}
+{"id": "CTI-unknown-ip-ssh", "rule": "100200", "kind": "negative", "result": "PASS", "expected": "5710", "got": "5710", "sequence": ["5710"]}
+{"summary": {"total": 30, "passed": 30, "failed": 0}}

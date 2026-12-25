@@ -8,7 +8,8 @@ A reproducible mini Security Operations Center built on Wazuh. It collects and n
 ![Python](https://img.shields.io/badge/Python-3.9%2B_stdlib-3776AB?logo=python&logoColor=white)
 ![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-mapped-C41E3A)
 ![VMware](https://img.shields.io/badge/VMware_Workstation-17.6-607078?logo=vmware&logoColor=white)
-![Status](https://img.shields.io/badge/status-P4.5_audited-2E7D32)
+![Windows Server](https://img.shields.io/badge/Windows_Server-2022_Eval_Core-0078D4)
+![Status](https://img.shields.io/badge/status-P5_rehearsed-2E7D32)
 
 ![Executive Security Overview](docs/screenshots/executive-overview-16x9.png)
 
@@ -17,7 +18,8 @@ A reproducible mini Security Operations Center built on Wazuh. It collects and n
 SentinelOps is an individual academic project in incident management (engineering cycle, SOC track). It implements four parts in an isolated lab:
 
 1. **Log management:**
-   - six source types collected with a low-noise policy: authentication, sudo, auditd process and network activity, nginx, DNS and file integrity;
+   - Linux endpoint: authentication, sudo, auditd process and network activity, nginx, DNS and file integrity, collected with a low-noise policy;
+   - Windows endpoint (Server 2022 Core, run alternately with the Linux one): Security channel, Sysmon (process, network, registry) and registry FIM;
    - parsed into structured JSON before indexing.
 2. **SIEM correlation:** temporal rules mapped to MITRE ATT&CK.
 3. **Threat intelligence:**
@@ -27,7 +29,7 @@ SentinelOps is an individual academic project in incident management (engineerin
 4. **Incident response:**
    - two native dashboards and three French playbooks;
    - a reversible active-response containment;
-   - a scripted incident exercise with a completed report.
+   - a scripted incident exercise with rapid forensics and a completed report, driven by one demonstration entry point (`scripts/demo.ps1`).
 
 Every step is scripted and kept in this repository: host network, VM import, provisioning, rules, CTI code, dashboards, tests and evaluation.
 
@@ -39,7 +41,8 @@ flowchart LR
         ANALYST["Analyst browser / SSH<br/>10.10.10.1"]
     end
     subgraph LAB["VMnet2 host-only 10.10.10.0/24, static IPs, no DHCP"]
-        WEB["WEB-LNX01 - Ubuntu 24.04<br/>sshd, sudo, auditd, nginx, dnsmasq, FIM<br/>Wazuh agent + containment script"]
+        WEB["WEB-LNX01 - Ubuntu 24.04 - 10.10.10.20<br/>sshd, sudo, auditd, nginx, dnsmasq, FIM<br/>Wazuh agent + containment script"]
+        WIN["WIN-SRV01 - Windows Server 2022 Core - 10.10.10.30<br/>Security log, Sysmon, registry FIM<br/>Wazuh agent (powered on instead of WEB-LNX01)"]
         subgraph SOC["SOC-WAZUH - Wazuh 4.14.12 OVA - 10.10.10.10"]
             MGR["Wazuh manager<br/>decoders, rules, CDB lists, active response"]
             IDX["Wazuh indexer"]
@@ -51,6 +54,7 @@ flowchart LR
     FEEDS["Public feeds<br/>IPsum, Feodo Tracker,<br/>Phishing Army, malicious-hash"]
 
     WEB -- "events 1514/TCP" --> MGR
+    WIN -. "events 1514/TCP (alternate endpoint)" .-> MGR
     MGR -- "alerts" --> IDX --> DASH
     ANALYST -- "HTTPS" --> DASH
     FEEDS -- "HTTPS via NAT (SOC egress only)" --> CTI
@@ -67,6 +71,8 @@ CTI match -> integratord -> local metadata lookup -> enrichment alert | lab-IoC 
 | Component | Role |
 |-----------|------|
 | Wazuh agent + auditd (WEB-LNX01) | journald (sshd, sudo, PAM, dnsmasq), auditd `execve`/`connect`, nginx, realtime FIM on lab and config paths |
+| Wazuh agent + Sysmon (WIN-SRV01) | Security/System eventchannels, Sysmon 1/3/12/13/14 (low-noise policy), registry FIM on a lab key and the Run keys ([docs/WINDOWS_MONITORING.md](docs/WINDOWS_MONITORING.md)) |
+| `scripts/demo.ps1` | demonstration entry point: status, preflight, scenario, containment, investigation, recovery, verify, cleanup, Windows sequence |
 | Wazuh manager / indexer / dashboard | decoding, correlation, CDB matching, active response; 30-day retention; dashboards |
 | `cti/` | feed ingestion, validation, deduplication, expiry, cache, atomic apply with rollback, enrichment |
 | `infra/` | host network, VM import, bootstrap, provisioning, containment, exercise, validation |
@@ -83,6 +89,8 @@ Rules are in `wazuh/rules/9125-sentinelops-correlation_rules.xml`. Details and f
 | 100102 (R3) | Account added to a privileged group, then sudo | account | 900 s | T1098, T1548.003 |
 | 100103 (R4) | Repeated sudo password failures, then success | account | 3 failures, 300 s | T1110.001, T1548.003 |
 | 100104 / 100106 (R5) | Burst of file modifications / creations in monitored paths | agent | 10 events, 60 s | T1486, T1565.001 |
+
+Windows rules (`9140-sentinelops-windows_rules.xml`): 100040 process creation and 100041 network connection (visibility, level 3), 100042-100044 Sysmon registry events on the lab key (level 5), 100045 value written under a Run/RunOnce key (level 10, T1547.001). Registry FIM uses the stock rules 594-598 and 750-752.
 
 CTI match rules (100200-100213) and containment records (100230-100234) carry no technique. An indicator hit is context, and only behavioural rules assign techniques ([audit finding A2](docs/TECHNICAL_AUDIT.md)).
 
@@ -119,7 +127,7 @@ Laboratory indicators are kept in separate `lab-*` lists and labeled `[LAB indic
   - automatic reversal after 120 s, and every decision logged.
   
   See [docs/CONTAINMENT.md](docs/CONTAINMENT.md).
-- **Exercise INC-2026-0001.** Brute force from an IoC address, backdoor account, privilege escalation, C2 web and DNS, payload, ransomware-like file burst, then containment, recovery and closure. See [docs/EXERCISE.md](docs/EXERCISE.md) and the [incident report](evidence/P4/INC-2026-0001-rapport.md).
+- **Exercise.** Brute force from an IoC address (replayed log lines), backdoor account, privilege escalation, C2 web and DNS, payload, ransomware-like file burst, then containment, PB01 rapid forensics, recovery and closure. One incident ID per run. Final rehearsal: [INC-2026-0003 report](evidence/P5/INC-2026-0003/INC-2026-0003-rapport.md) (first exercise: [INC-2026-0001](evidence/P4/INC-2026-0001-rapport.md)). Operating guides (French): [DEMO_GUIDE](docs/DEMO_GUIDE.md), [DEMO_CHEATSHEET](docs/DEMO_CHEATSHEET.md), [VIDEO_RECORDING_GUIDE](docs/VIDEO_RECORDING_GUIDE.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md).
 
 ## Verified results
 
@@ -129,13 +137,16 @@ All metrics are recomputed from raw evidence by `analysis/evaluate.py` ([docs/EV
 |---------------|-------|--------|
 | Unit tests | CTI pipeline (validation, dedup, cache, expiry, rollback, plain feeds, enrichment) | 14/14 |
 | Synthetic replay (`wazuh-logtest`) | R1-R4, R1b, CTI IP and domain: positive, negative and boundary cases | 30/30 |
-| End-to-end, final exercise run | R1b, R2-R5, CTI IP/domain/hash + enrichment, block and auto-reversal, admin access, recovery | 21/21 |
+| End-to-end, final rehearsal INC-2026-0003 (P5, `demo.ps1 -Step Full`, 308 s) | R1b, R2-R5, CTI IP/domain/hash + enrichment, block and auto-reversal, admin access, PB01 forensics, recovery | 21/21 |
 | End-to-end, P4.5 targeted | **live external-feed domain match** (`amiprotected.it`, the publisher's harmless test domain), per-type enrichment, R5 fix | 7/7 |
 | Containment safety | mode off, protected addresses, non-designated IP, feed rule refused, duplicates, reversal | 15/15 |
 | Dashboard vs index | 6 executive KPIs compared with direct counts, same window | 6/6 identical |
-| Dashboard interaction (CDP) | table totals, Agent input control, DQL query, tooltip, click-to-filter | 5/6 (click-to-filter not confirmed, manual check) |
+| Dashboard interaction (CDP, P4.6) | table totals, Agent control (Linux and Windows), DQL query, tooltip, bar click-to-filter, platform split | 8/8 |
+| Windows registry, live (P4.6 and P5) | create/modify/delete key and value in a disposable lab key: Sysmon + FIM, normalized searches, negative control | 14/14 and 13/13 |
+| Windows rules, replay of real events | 100040-100045, 60122 (Run key and rename by labelled replay only) | 10/10 |
 
 - **Detection latency** (action to indexed alert, 6 exercise runs pooled, n = 57): median 0.63 s, P95 1.96 s, max 2.30 s.
+- **Final rehearsal (INC-2026-0003):** detection median 0.91 s (n = 10, max 1.74 s); block rule within 2 s; block 121 s; forensic collection 26 s; full demonstration 5 min 8 s.
 - **Containment:** firewall rule present within 2 s in 6/6 runs; block duration 120–122 s (timeout 120 s).
 - **Live CTI ingestion:** 1.5–9 s when the lists are unchanged, 16–23 s when they change (includes the manager restart).
 
@@ -156,7 +167,7 @@ All metrics are recomputed from raw evidence by `analysis/evaluate.py` ([docs/EV
 
 Requirements:
 
-- Windows 10/11 with 16 GB RAM, about 40 GB of free disk and VMware Workstation 17;
+- Windows 10/11 with 16 GB RAM, about 50 GB of free disk (plus 12 GB for the optional Windows endpoint) and VMware Workstation 17;
 - administrator rights once, for the networks;
 - Internet access for the OVAs and the feeds.
 
@@ -167,22 +178,24 @@ powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1              
 powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step DeployDetection
 powershell -ExecutionPolicy Bypass -File infra\host\Deploy-Lab.ps1 -Step DeployContainment
 powershell -ExecutionPolicy Bypass -File infra\host\Import-Dashboards.ps1
-powershell -ExecutionPolicy Bypass -File infra\exercise\Invoke-Exercise.ps1
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Step Full              # one complete exercise (about 5 min)
 python analysis\evaluate.py
 ```
+
+Windows endpoint (optional, run instead of WEB-LNX01): `infra\win-srv01\New-WinVM.ps1 -Create`, then the steps of [docs/INSTALL.md](docs/INSTALL.md) §6, and `scripts\demo.ps1 -Step WindowsEvidence`.
 
 The step-by-step guide is in [docs/INSTALL.md](docs/INSTALL.md). Generated credentials and keys stay in `%USERPROFILE%\SentinelOps-lab\secrets` on the host and in `/etc/sentinelops` (mode 0700) on the SOC. They are never committed.
 
 ## Limitations and remaining work
 
-- **Windows registry monitoring is not implemented.** It requires a Windows endpoint; the recommended design is a Windows Server 2022 Core VM run alternately with WEB-LNX01 ([docs/WINDOWS_MONITORING.md](docs/WINDOWS_MONITORING.md)).
+- **Windows endpoint:** run alternately with WEB-LNX01 (host RAM). Windows Server 2022 **evaluation**, activated, valid until 2027-06-23. The Run-key detection (100045) is validated by labelled replay only: the lab never writes to autostart keys. Guest management operations create level-3 logon events.
 - **CTI matching:**
   - an external hash match is shown only by unit and replay tests, because no harmless file is in the feed;
   - an external IP match is shown only with a replayed log line;
   - domains are matched exactly, without sub-domains.
 - **Correlation:** `gpasswd` group changes and invalid-user SSH failures are not correlated. Events closer than about 10 ms can be missed.
-- **Lab only:** single-node indexer (yellow status), single Linux target, SSH brute force replayed rather than executed.
-- **Remaining work (P5):** the final demonstration (live or video) with the PB01 forensic commands, and an optional Windows endpoint.
+- **Lab only:** single-node indexer (yellow status), one target at a time, SSH brute force replayed rather than executed, laboratory indicators in the exercise.
+- **Remaining work:** the defense itself (live run or recorded video; no video has been recorded yet) and the academic report.
 
 Audit results and residual risks: [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT.md). Requirements traceability: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
@@ -192,8 +205,9 @@ Audit results and residual risks: [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT
 analysis/       evaluation script (metrics + figures)       dashboards/   exported saved objects (NDJSON)
 cti/            CTI pipeline, config template, lab IoCs,     docs/         architecture, detections, CTI, dashboards,
                 integration, systemd units, unit tests                     containment, exercise, playbooks, audit, evaluation
-infra/          host, soc-wazuh, web-lnx01, containment,     evidence/     sanitized raw outputs per phase + metrics/
-                exercise, dashboards, validate               wazuh/        decoders, rules, agent config, deploy, tests
+infra/          host, soc-wazuh, web-lnx01, win-srv01,       evidence/     sanitized raw outputs per phase + metrics/
+                containment, exercise, forensics, demo,      wazuh/        decoders, rules, agent config, deploy, tests
+                dashboards, validate                         scripts/      demo.ps1 (demonstration entry point)
 ```
 
 ## Author

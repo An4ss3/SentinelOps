@@ -1,0 +1,69 @@
+{
+ "window": [
+  "2026-12-23T00:00:00.000Z",
+  "2026-12-24T20:26:28.000Z"
+ ],
+ "results": [
+  {
+   "test": "baseline: alert table total = direct count",
+   "result": "PASS",
+   "rendered": 27799,
+   "direct": 27799
+  },
+  {
+   "test": "baseline: enrichment table total = direct count",
+   "result": "PASS",
+   "rendered": 94,
+   "direct": 94
+  },
+  {
+   "test": "input control \"Agent\" = web-lnx01 adds a filter and the table matches the direct count",
+   "result": "PASS",
+   "option_found": true,
+   "filters": [
+    "agent.name: web-lnx01"
+   ],
+   "rendered": 23109,
+   "direct": 23109
+  },
+  {
+   "test": "DQL query data.srcip:\"10.10.10.66\" filters every panel; table matches direct count",
+   "result": "PASS",
+   "rendered": 77,
+   "direct": 77
+  },
+  {
+   "test": "tooltip appears on hover (correlation chart)",
+   "result": "PASS",
+   "tooltip": "timestamp per hour 2026-12-23 21:00 Count 24 rule.id: Descending 100101"
+  },
+  {
+   "test": "click on a chart bar adds a filter and narrows the alert table to the direct count",
+   "result": "PASS",
+   "filters": [
+    "data.audit.exe: /usr/bin/sudo"
+   ],
+   "table_before": 27799,
+   "table_after": 3568,
+   "direct": 3568
+  },
+  {
+   "test": "Windows filter: Agent = win-srv01 narrows the alert table and the registry panel to direct counts",
+   "result": "PASS",
+   "filters": [
+    "agent.name: win-srv01"
+   ],
+   "rendered": 3100,
+   "direct": 3100,
+   "registry_rendered": 42,
+   "registry_direct": 42
+  },
+  {
+   "test": "platform split: Linux + Windows security alerts = total (no double counting)",
+   "result": "PASS",
+   "linux": 1164,
+   "windows": 309,
+   "total": 1473
+  }
+ ]
+}

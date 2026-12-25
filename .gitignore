@@ -15,6 +15,7 @@ wazuh-passwords.txt
 # Internal working notes and AI-agent instructions (kept local)
 AGENTS.md
 PROJECT_STATE.md
+docs/REPORT_SOURCE_OF_TRUTH.md
 .kiro/
 
 # VM artifacts and large binaries
@@ -32,6 +33,7 @@ PROJECT_STATE.md
 *.tgz
 *.tar
 *.log
+!evidence/**/demo-console.log
 
 # CTI runtime data (generated)
 cti/data/

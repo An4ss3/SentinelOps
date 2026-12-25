@@ -1,0 +1,14 @@
+# Host resources with SOC-WAZUH + WIN-SRV01 running, WEB-LNX01 off, 2026-12-24T20:30:36.7532366+00:00
+host RAM total 15,7 GB, available 0,99 GB, commit used 38,7/41,4 GB
+C: free 42,1 GB
+vm folder SOC-WAZUH: 27,03 GB
+vm folder WEB-LNX01: 4,47 GB
+vm folder WIN-SRV01: 6,63 GB
+media folder: 10,47 GB (ISO 4,70 GB kept for rebuild)
+lab folder total: 48,59 GB
+edge headless (UI test running): 1 436 MB
+vmware-vmx processes (oldest = SOC-WAZUH started 16:15, newest = WIN-SRV01): 36932 started 16:15Z ws 3 947 MB; 36220 started 19:59Z ws 1 018 MB
+
+# after switching back (SOC-WAZUH + WEB-LNX01, WIN-SRV01 off), 2026-12-24T21:05:59.0939632+00:00
+host RAM available 1,44 GB, commit used 36,9/41,4 GB, C: free 41,8 GB
+WIN-SRV01 folder with snapshots P46-installed, P46-provisioned: 6,65 GB

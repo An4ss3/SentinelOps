@@ -133,14 +133,17 @@ try {
   } else record('DQL query bar', false, { reason: 'query input not found' });
 
   // ---------------- tooltip and click-to-filter on a chart
+  // The tooltip is read on the correlation date histogram. The click uses a terms bar chart: the P4.5 click on the date
+  // histogram added no filter (likely the x-axis brush used to drag-zoom the time range; not investigated further).
   await open('sentinelops-investigation-console');
   const before = await total(TABLE);
-  const bar = await js(`(() => { const p=[...document.querySelectorAll('[data-test-subj="embeddablePanel"]')].find(x =>
-      ((x.querySelector('[data-test-subj="dashboardPanelTitle"]')||{}).innerText||'').trim().split('\\n').pop().trim()==='Correlation alerts over time');
+  const barIn = (title) => js(`(() => { const p=[...document.querySelectorAll('[data-test-subj="embeddablePanel"]')].find(x =>
+      ((x.querySelector('[data-test-subj="dashboardPanelTitle"]')||{}).innerText||'').trim().split('\\n').pop().trim()===${JSON.stringify(title)});
       if(!p) return null; p.scrollIntoView({block:'center'});
       const rs=[...p.querySelectorAll('svg g.series rect, svg rect.bar, svg .series rect')].filter(r=>{const b=r.getBoundingClientRect(); return b.width>2 && b.height>2;});
-      if(!rs.length) return null; const b=rs.sort((a,c)=>c.getBoundingClientRect().height-a.getBoundingClientRect().height)[0].getBoundingClientRect();
+      if(!rs.length) return null; const b=rs.sort((a,c)=>(c.getBoundingClientRect().height*c.getBoundingClientRect().width)-(a.getBoundingClientRect().height*a.getBoundingClientRect().width))[0].getBoundingClientRect();
       return {x:b.x+b.width/2, y:b.y+b.height/2}; })()`);
+  const bar = await barIn('Correlation alerts over time');
   if (bar) {
     for (const dx of [-3, 0, 2]) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: bar.x + dx, y: bar.y }); await sleep(400); }
     await sleep(800);
@@ -148,18 +151,48 @@ try {
       return t ? t.innerText.replace(/\\s+/g,' ').slice(0,160) : null; })()`);
     record('tooltip appears on hover (correlation chart)', !!tip && /Count/i.test(tip), { tooltip: tip });
     await shot('ui-tooltip');
-    await click(bar.x, bar.y); await ready();
+  } else record('tooltip', false, { reason: 'no bar found' });
+  const hbar = await barIn('Outbound connections by binary (auditd)');
+  if (hbar) {
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hbar.x, y: hbar.y }); await sleep(600);
+    await click(hbar.x, hbar.y); await ready();
     const p = await pills(); const after = await total(TABLE);
-    record('click on a chart bar adds a filter and narrows the alert table', p.length >= 1 && after !== null && after < before,
-      { filters: p, table_before: before, table_after: after });
+    const exe = (p.find((x) => x.includes('data.audit.exe')) || '').split(':').slice(1).join(':').trim();
+    const d = exe ? await direct(`${BASEQ} AND data.audit.exe:"${exe}"`) : null;
+    record('click on a chart bar adds a filter and narrows the alert table to the direct count', p.length >= 1 && after !== null && after < before && after === d,
+      { filters: p, table_before: before, table_after: after, direct: d });
     await shot('ui-click-filter');
-  } else record('tooltip / click-to-filter', false, { reason: 'no bar found' });
+  } else record('click-to-filter', false, { reason: 'no bar found' });
+
+  // ---------------- Windows (P4.6): agent filter, registry panel, platform split without double counting
+  await open('sentinelops-investigation-console');
+  const ctl2 = await js(`(() => { const i=document.querySelector('[data-test-subj="listControlSelect0"] input') ||
+      document.querySelectorAll('.icvContainer input')[0]; if(!i) return null; i.scrollIntoView({block:'center'});
+      const r=i.getBoundingClientRect(); return {x:r.x+r.width/2, y:r.y+r.height/2}; })()`);
+  if (ctl2) {
+    await click(ctl2.x, ctl2.y); await sleep(1500);
+    const opt = await js(`(() => { const o=[...document.querySelectorAll('[role="option"]')].find(e=>e.innerText.trim()==='win-srv01');
+      if(!o) return null; const r=o.getBoundingClientRect(); return {x:r.x+r.width/2, y:r.y+r.height/2}; })()`);
+    if (opt) { await click(opt.x, opt.y); await sleep(1000); }
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await ready();
+    const p = await pills(); const n = await total(TABLE); const d = await direct(`${BASEQ} AND agent.name:"win-srv01"`);
+    const r = await total('Windows registry events (Sysmon 12/13/14 and registry FIM)');
+    const rd = await direct('(rule.groups:registry OR rule.groups:syscheck_registry) AND agent.name:"win-srv01"');
+    record('Windows filter: Agent = win-srv01 narrows the alert table and the registry panel to direct counts',
+      !!opt && p.some((x) => x.includes('win-srv01')) && n === d && r === rd, { filters: p, rendered: n, direct: d, registry_rendered: r, registry_direct: rd });
+    await shot('ui-filter-windows');
+  } else record('Windows agent filter', false, { reason: 'control not found' });
+  const all = await direct('rule.level:>=5 AND NOT rule.groups:cti_enrichment');
+  const win = await direct('rule.level:>=5 AND NOT rule.groups:cti_enrichment AND agent.name:"win-srv01"');
+  const lnx = await direct('rule.level:>=5 AND NOT rule.groups:cti_enrichment AND NOT agent.name:"win-srv01"');
+  record('platform split: Linux + Windows security alerts = total (no double counting)', lnx + win === all, { linux: lnx, windows: win, total: all });
 
   }
   // ---------------- high-resolution screenshots
   await open('sentinelops-executive-overview', 2, 1920, 1080);
   await shot('executive-overview-16x9');
-  await open('sentinelops-executive-overview', 1, 1920, 1150);
+  await open('sentinelops-executive-overview', 1, 1920, 1960);
   await shot('executive-overview-full');
   await open('sentinelops-investigation-console', 2, 1920, 1080);
   await shotPanel('Correlation alerts R1-R5 (incl. R1b)', 'panel-correlation-table');
@@ -167,7 +200,10 @@ try {
   await shotPanel('Enriched indicator details', 'panel-cti-enrichment');
   await shotPanel('Investigation timeline (oldest first)', 'panel-incident-timeline');
   await shotPanel('Containment actions (active response, reversible)', 'panel-containment');
-  await open('sentinelops-investigation-console', 1, 1920, 2950);
+  await shotPanel('Windows registry events (Sysmon 12/13/14 and registry FIM)', 'panel-windows-registry');
+  await shotPanel('Windows authentication (Security 4624 success / 4625 failure)', 'panel-windows-auth');
+  await shotPanel('Windows process creation (Sysmon 1)', 'panel-windows-process');
+  await open('sentinelops-investigation-console', 1, 1920, 3500);
   await shot('investigation-console-full');
 } catch (e) {
   record('runner', false, { error: String(e).slice(0, 200) });

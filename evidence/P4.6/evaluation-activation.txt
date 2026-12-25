@@ -1,0 +1,29 @@
+# WIN-SRV01 evaluation activation through temporary NAT, 2026-12-24T20:28:20.8930903+00:00
+nat connect rc=0 at 2026-12-24T20:28:21.3174319Z
+nat_ip=169.254.117.244
+dns_ok=False
+ato: Activating Windows(R), ServerStandardEval edition (c1a197b6-ba5e-4394-b9bf-b659a6c1b873) ... Error: 0x80072EE7 On a computer running Microsoft Windows non-core edition, run 'slui.exe 0x2a 0x80072EE7' to display the error text.
+dli: Description: Windows(R) Operating System, TIMEBASED_EVAL channel | License Status: Initial grace period | Time remaining: 14366 minute(s) (10 day(s))
+xpr: Windows(R), ServerStandardEval edition:     Initial grace period ends 1/3/2027 7:54:53 PM
+nat disconnect rc=0 at 2026-12-24T20:28:54.7031994Z
+after: gateway_routes=0 ethernet1=Disconnected
+
+# attempt 2: host VMware DHCP service is disabled (not changed); temporary static NAT address 192.168.80.30/24, gateway and DNS 192.168.80.2
+nat connect rc=0 at 2026-12-24T20:29:31.8993120Z
+dns_ok=True
+ato: Activating Windows(R), ServerStandardEval edition (c1a197b6-ba5e-4394-b9bf-b659a6c1b873) ... Error: 0xC004E028 On a computer running Microsoft Windows non-core edition, run 'slui.exe 0x2a 0xC004E028' to display the error text.
+dli: License Status: Initial grace period | Time remaining: 14365 minute(s) (10 day(s))
+xpr: Windows(R), ServerStandardEval edition:     Initial grace period ends 1/3/2027 7:54:52 PM
+rollback done
+nat disconnect rc=0 at 2026-12-24T20:29:54.3529722Z
+after: default_routes=0 ethernet1=Disconnected lab=10.10.10.30
+
+# attempt 3 (30 min later), same temporary static NAT address, 2026-12-24T20:55:11.6465034+00:00
+nat connect rc=0
+tcp443_activation=True
+ato: Activating Windows(R), ServerStandardEval edition (c1a197b6-ba5e-4394-b9bf-b659a6c1b873) ... Error: 0xC004E028 On a computer running Microsoft Windows non-core edition, run 'slui.exe 0x2a 0xC004E028' to display the error text.
+dli: License Status: Initial grace period | Time remaining: 14339 minute(s) (10 day(s))
+xpr: Windows(R), ServerStandardEval edition:     Initial grace period ends 1/3/2027 7:54:35 PM
+rollback done
+nat disconnect rc=0 at 2026-12-24T20:55:36.4126257Z
+after: default_routes=0 ethernet1=Disconnected

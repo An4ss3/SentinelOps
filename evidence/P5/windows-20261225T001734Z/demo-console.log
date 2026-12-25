@@ -1,0 +1,30 @@
+2026-12-25T00:17:34.8454261Z [OK] Agent win-srv01 actif (Wazuh v4.14.12)
+2026-12-25T00:17:41.1672338Z [OK] Séquence de registre lancée dans WIN-SRV01 (clé jetable HKLM\SOFTWARE\SentinelOpsLab\P46Demo)
+2026-12-25T00:17:57.3263465Z [>>] 00:17:44Z  Création de la clé
+2026-12-25T00:17:57.8345482Z [INFO] Analyse FIM du registre demandée (le FIM registre fonctionne par analyses ; Sysmon est en temps réel)
+2026-12-25T00:18:37.1719992Z [>>] 00:18:24Z  Création de la valeur (benign-1)
+2026-12-25T00:18:37.6814421Z [INFO] Analyse FIM du registre demandée (le FIM registre fonctionne par analyses ; Sysmon est en temps réel)
+2026-12-25T00:19:17.0746441Z [>>] 00:19:04Z  Modification de la valeur (benign-2)
+2026-12-25T00:19:17.6137395Z [INFO] Analyse FIM du registre demandée (le FIM registre fonctionne par analyses ; Sysmon est en temps réel)
+2026-12-25T00:19:56.9770394Z [>>] 00:19:44Z  Suppression de la valeur
+2026-12-25T00:19:57.4647148Z [INFO] Analyse FIM du registre demandée (le FIM registre fonctionne par analyses ; Sysmon est en temps réel)
+2026-12-25T00:20:37.8288614Z [>>] 00:20:24Z  Suppression de la clé
+2026-12-25T00:20:38.3926127Z [INFO] Analyse FIM du registre demandée (le FIM registre fonctionne par analyses ; Sysmon est en temps réel)
+2026-12-25T00:21:17.7245456Z [>>] 00:21:04Z  Contrôle négatif HKCU (non surveillé)
+2026-12-25T00:21:18.2926626Z [INFO] Analyse FIM du registre demandée (le FIM registre fonctionne par analyses ; Sysmon est en temps réel)
+2026-12-25T00:21:58.7558091Z [OK] Nettoyage confirmé dans l'invité : clé de test et clé HKCU absentes
+2026-12-25T00:21:59.4765154Z [OK] sysmon12-create-key (1 résultat(s))
+2026-12-25T00:21:59.4785143Z [OK] sysmon13-create-value (1 résultat(s))
+2026-12-25T00:21:59.4795135Z [OK] sysmon13-modify-value (1 résultat(s))
+2026-12-25T00:21:59.4805213Z [OK] sysmon12-delete-value (1 résultat(s))
+2026-12-25T00:21:59.4815095Z [OK] sysmon12-delete-key (1 résultat(s))
+2026-12-25T00:21:59.4827114Z [OK] fim-key-added-598 (1 résultat(s))
+2026-12-25T00:21:59.4837169Z [OK] fim-value-added-752 (1 résultat(s))
+2026-12-25T00:21:59.4847402Z [OK] fim-value-modified-750 (1 résultat(s))
+2026-12-25T00:21:59.4857390Z [OK] fim-value-deleted-751 (1 résultat(s))
+2026-12-25T00:21:59.4867383Z [OK] fim-key-deleted-597 (1 résultat(s))
+2026-12-25T00:21:59.4867383Z [OK] normalized-search-registry-group (5 résultat(s))
+2026-12-25T00:21:59.4878571Z [OK] negative-control-hkcu-absent (0 résultat(s))
+2026-12-25T00:21:59.4892810Z [OK] autostart-run-key-not-written (0 résultat(s))
+2026-12-25T00:21:59.4915131Z [INFO] À montrer : console d'investigation, filtre Agent = win-srv01, panneau « Windows registry events »
+2026-12-25T00:21:59.4990170Z [OK] Séquence Windows terminée (266 s) ; preuves : evidence\P5\windows-20261225T001734Z

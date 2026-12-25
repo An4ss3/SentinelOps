@@ -36,3 +36,7 @@ Run it with `powershell -ExecutionPolicy Bypass -File infra\exercise\Invoke-Exer
 2. **Dashboard A:** show that the KPIs changed between the baseline and the post-incident counts.
 3. **Dashboard B:** filter on source IP `10.10.10.66` and follow "Investigation timeline". Open "Enriched indicator details" and "Containment actions".
 4. Walk through PB01, PB02 and PB03, phase by phase, using `evidence/P4/INC-2026-0001-rapport.md`.
+
+## P5: one entry point and rapid forensics
+
+Since P5 the exercise is driven by `scripts/demo.ps1` (steps Preflight → Cleanup, or `-Step Full`). Each run gets a new identifier (`INC-2026-NNNN`, account `incNNNN`) and its own folder `evidence/P5/<INC>/`. Before eradication the scenario waits (at most 600 s) for the PB01 §4 collection (`infra/forensics/collect-web.sh`, `incident_timeline.py`). Final rehearsal: `evidence/P5/INC-2026-0003/` (21/21). Operating guide: [DEMO_GUIDE.md](DEMO_GUIDE.md).

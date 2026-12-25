@@ -1,0 +1,3 @@
+   Status:     Active
+   Operating system:    Microsoft Windows Server 2022 Standard Evaluation
+   Client version:      Wazuh v4.14.12

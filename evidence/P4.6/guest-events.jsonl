@@ -1,0 +1,9 @@
+{"source":"guest-sysmon","utc":"2026-12-24T20:08:12.1257835Z","eid":12,"eventType":"CreateKey","targetObject":"HKLM\\SOFTWARE\\SentinelOpsLab\\P46Test","details":null,"image":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}
+{"source":"guest-sysmon","utc":"2026-12-24T20:08:59.5505544Z","eid":13,"eventType":"SetValue","targetObject":"HKLM\\SOFTWARE\\SentinelOpsLab\\P46Test\\P46Value","details":"benign-1","image":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}
+{"source":"guest-sysmon","utc":"2026-12-24T20:09:46.0915096Z","eid":13,"eventType":"SetValue","targetObject":"HKLM\\SOFTWARE\\SentinelOpsLab\\P46Test\\P46Value","details":"benign-2","image":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}
+{"source":"guest-sysmon","utc":"2026-12-24T20:10:32.5751873Z","eid":12,"eventType":"DeleteValue","targetObject":"HKLM\\SOFTWARE\\SentinelOpsLab\\P46Test\\P46Value","details":null,"image":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}
+{"source":"guest-sysmon","utc":"2026-12-24T20:11:18.8879805Z","eid":12,"eventType":"DeleteKey","targetObject":"HKLM\\SOFTWARE\\SentinelOpsLab\\P46Test","details":null,"image":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}
+negative_in_sysmon=0
+{"source":"guest-security","utc":"2026-12-24T20:12:53.1780256Z","eid":4625,"targetUserName":"p46-nouser","logonType":"3","status":"0xc000006d","ipAddress":"127.0.0.1"}
+cleanup_lab_key_absent=True cleanup_negative_absent=True lab_root_key_present=True
+run_key_values=1 (unchanged, monitoring only)

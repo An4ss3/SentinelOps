@@ -33,6 +33,12 @@ SEV = [("Medium (5-7)", "rule.level >= 5 and rule.level <= 7", "#F2C037"),
        ("Critical (12+)", "rule.level >= 12", "#C0392B")]
 SEV_COLORS = {label: color for label, _, color in SEV}
 
+# Platform split (P4.6): WIN-SRV01 is the only Windows endpoint; every other alert source (web-lnx01, the manager) is
+# Linux. The two buckets are complementary, so Linux + Windows always equals the unsplit count (no double counting).
+Q_WIN = "agent.name:win-srv01"
+PLATFORM = [("Linux", "not " + Q_WIN, "#3F6FB5"), ("Windows", Q_WIN, "#00A4EF")]
+PLATFORM_COLORS = {label: color for label, _, color in PLATFORM}
+
 objects: List[Dict[str, Any]] = []
 
 
@@ -56,6 +62,18 @@ def a_count(i: str = "1", label: str = "") -> dict:
 
 def a_uniq(i: str, field: str, label: str = "") -> dict:
     return {"id": i, "enabled": True, "type": "cardinality", "params": {"field": field, **({"customLabel": label} if label else {})},
+            "schema": "metric"}
+
+
+def a_top(i: str, field: str, label: str = "") -> dict:
+    """Latest value of a field in the bucket (one column, never multiplies rows)."""
+    return {"id": i, "enabled": True, "type": "top_hits", "schema": "metric",
+            "params": {"field": field, "aggregate": "concat", "size": 1, "sortField": "timestamp", "sortOrder": "desc",
+                       **({"customLabel": label} if label else {})}}
+
+
+def a_max(i: str, field: str, label: str = "") -> dict:
+    return {"id": i, "enabled": True, "type": "max", "params": {"field": field, **({"customLabel": label} if label else {})},
             "schema": "metric"}
 
 
@@ -222,8 +240,10 @@ severity = pie("so-a-severity", "Severity distribution", [a_count(), a_filters("
 mitre = chart("so-a-mitre", "Observed MITRE ATT&CK techniques (alerts)", "bar",
               [a_count(), a_terms("2", "rule.mitre.technique", "segment", 12)], Q_ALERT + " and rule.mitre.id:*",
               horizontal=True, legend=False, vtitle="Alerts")
+# rule.description as a top-hit metric: rules with variable descriptions (e.g. SCA 19007, one per CIS check) keep
+# their full count on one row instead of showing the count of a single description
 toprules = table("so-a-toprules", "Top detection rules",
-                 [a_count(), a_terms("2", "rule.id", "bucket", 10), a_terms("3", "rule.description", "bucket", 1)],
+                 [a_count(), a_terms("2", "rule.id", "bucket", 10), a_top("3", "rule.description", "Description (latest)")],
                  Q_ALERT, per_page=10)
 guide = markdown("so-a-guide", "How to read this dashboard", """**Telemetry** (level < 5): collected context, searchable but not an alert.
 
@@ -236,6 +256,14 @@ guide = markdown("so-a-guide", "How to read this dashboard", """**Telemetry** (l
 Lab indicators are labeled `[LAB indicator]`; replayed traces are documented in `evidence/`.""")
 latest = search("so-a-latest", "Latest high and critical alerts", Q_HIGH,
                 ["rule.level", "rule.id", "agent.name", "rule.description", "data.srcip", "data.dstuser"])
+platform = chart("so-a-platform", "Security alerts by platform (Linux vs Windows)", "bar",
+                 [a_count(), a_hist("2"), a_filters("3", "group", PLATFORM)], Q_ALERT,
+                 ui={"vis": {"colors": PLATFORM_COLORS}})
+# os.platform is a text field in wazuh-monitoring-* (not aggregatable): the platform is read from the agent name
+endpoints = table("so-a-endpoints", "Endpoint monitoring status (last report per agent and status)",
+                  [a_max("1", "timestamp", "Last report"), a_terms("2", "name", "bucket", 10),
+                   a_terms("3", "status", "bucket", 4)],
+                  "", per_page=6, index=MONITORING)
 dashboard("sentinelops-executive-overview", A,
           "Executive view: alert volume, severity, CTI matches, MITRE ATT&CK coverage and monitoring status. "
           "Telemetry, alerts, CTI matches and incidents are counted separately.",
@@ -243,7 +271,8 @@ dashboard("sentinelops-executive-overview", A,
            ("visualization", k4, 24, 0, 8, 7), ("visualization", k5, 32, 0, 8, 7), ("visualization", k6, 40, 0, 8, 7),
            ("visualization", volume, 0, 7, 32, 14), ("visualization", severity, 32, 7, 16, 14),
            ("visualization", mitre, 0, 21, 22, 15), ("visualization", toprules, 22, 21, 26, 15),
-           ("visualization", guide, 0, 36, 14, 13), ("search", latest, 14, 36, 34, 13)],
+           ("visualization", guide, 0, 36, 14, 13), ("search", latest, 14, 36, 34, 13),
+           ("visualization", platform, 0, 49, 28, 13), ("visualization", endpoints, 28, 49, 20, 13)],
           "now-48h", 60000)
 
 # ------------------------------------------------------------------ Dashboard B: investigation console
@@ -290,16 +319,34 @@ timeline = search("so-b-timeline", "Investigation timeline (oldest first)", Q_AL
 alert_tbl = search("so-b-alerts", "Searchable alert table", "not rule.groups:cti_enrichment and rule.level >= 3",
                    ["rule.level", "rule.id", "agent.name", "rule.description", "data.srcip", "data.dstuser",
                     "rule.mitre.id", "location"])
+# Windows (P4.6). Eventchannel strings keep doubled backslashes as stored by Wazuh (C:\\Windows\\...).
+win_reg = search("so-b-win-registry", "Windows registry events (Sysmon 12/13/14 and registry FIM)",
+                 "rule.groups:registry or rule.groups:syscheck_registry",
+                 ["rule.id", "rule.level", "data.win.eventdata.eventType", "data.win.eventdata.targetObject",
+                  "data.win.eventdata.details", "syscheck.path", "syscheck.value_name", "syscheck.event"])
+win_auth = chart("so-b-win-auth", "Windows authentication (Security 4624 success / 4625 failure)", "bar",
+                 [a_count(), a_hist("2"),
+                  a_filters("3", "group", [("Success", "data.win.system.eventID:4624", "#2E7D32"),
+                                           ("Failure", "data.win.system.eventID:4625", "#C0392B")])],
+                 Q_WIN + " and data.win.system.eventID:(4624 or 4625)",
+                 ui={"vis": {"colors": {"Success": "#2E7D32", "Failure": "#C0392B"}}}, vtitle="Events")
+win_proc = table("so-b-win-proc", "Windows process creation (Sysmon 1)",
+                 [a_count(), a_terms("2", "data.win.eventdata.image", "bucket", 10),
+                  a_terms("3", "data.win.eventdata.parentImage", "bucket", 1)],
+                 "rule.id:100040 or rule.groups:sysmon_eid1_detections", per_page=8)
 dashboard("sentinelops-investigation-console", B,
           "Investigation view: R1-R5 correlation alerts, SSH, privileged activity, FIM, DNS/network, CTI matches with "
-          "enrichment, timeline and a searchable alert table. Use the filter bar for time range, agent, severity, "
+          "enrichment, timeline, a searchable alert table and the Windows section (platform split, authentication, "
+          "process creation, registry). Use the filter bar for time range, agent, severity, "
           "rule ID, IPs, users, MITRE technique and IOC type.",
           [("visualization", ctl, 0, 0, 48, 8),
            ("visualization", corr_tbl, 0, 8, 24, 16), ("visualization", corr_time, 24, 8, 24, 16),
            ("visualization", ssh, 0, 24, 16, 13), ("visualization", priv, 16, 24, 16, 13), ("visualization", fim, 32, 24, 16, 13),
            ("visualization", dns, 0, 37, 14, 13), ("visualization", net, 14, 37, 14, 13), ("visualization", cti_tbl, 28, 37, 20, 13),
            ("search", enriched, 0, 50, 48, 9), ("search", containment, 0, 59, 48, 8),
-           ("search", timeline, 0, 67, 48, 14), ("search", alert_tbl, 0, 81, 48, 16)],
+           ("search", timeline, 0, 67, 48, 14), ("search", alert_tbl, 0, 81, 48, 16),
+           ("visualization", platform, 0, 97, 16, 13), ("visualization", win_auth, 16, 97, 16, 13),
+           ("visualization", win_proc, 32, 97, 16, 13), ("search", win_reg, 0, 110, 48, 14)],
           "now-24h", 30000)
 
 if __name__ == "__main__":

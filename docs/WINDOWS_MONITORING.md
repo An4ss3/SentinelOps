@@ -1,43 +1,72 @@
-# Windows registry monitoring: options and recommendation (P4.5)
+# Windows endpoint and registry monitoring (P4.6)
 
-The PDF (Axe 1) asks for a logging policy that captures registry modifications. Registry events exist only on Windows, so with Linux endpoints only this requirement stays **NOT IMPLEMENTED**. This document evaluates options and does not change anything: no VM was created and no media was downloaded during the audit.
+WIN-SRV01 closes requirement R04b (registry modifications). It is a dedicated lab VM, enrolled in the existing Wazuh manager, and run **alternately** with WEB-LNX01 (never both with SOC-WAZUH on the 16 GB host). Nothing was installed on the host and the host registry was not touched.
 
-## Measured constraints (2026-12-24)
+## Endpoint
 
 | Item | Value |
 |------|-------|
-| Host RAM | 16 GB. 0.2–1.3 GB available with SOC-WAZUH + WEB-LNX01 running and desktop apps open |
-| SOC-WAZUH guest | 3.5 GB used of 8 GB after the heap fix (5.5 GB before) |
-| Host disk | C: 60 GB free |
-| Existing images | No Windows VM or Windows image on the host. The only third-party image is a Kali OVA, which is not Windows. VirtualBox is disabled (VBoxSDS) |
+| OS | Windows Server 2022 Standard **Evaluation**, Server Core, build 20348 (installed 2026-12-24) |
+| VM | 2 vCPU, 2048 MB, 40 GB thin LSI SAS disk (7.3 GB used in the guest, 6.6 GB on the host), BIOS firmware |
+| Network | NIC "LAB" e1000e on VMnet2, static 10.10.10.30/24, **no gateway**, Private profile, ICMP allowed from 10.10.10.0/24 only. NIC 2 on NAT, present but disconnected (used only for the evaluation activation attempts) |
+| Time | `w32tm` peer 10.10.10.10 (SOC-WAZUH), verified stratum 4 |
+| Agents | Wazuh agent 4.14.12 (MSI, same version as the manager), ID 002, group `win-srv`. Sysmon 15.31 (Sysinternals). VMware Tools (guest operations only) |
+| Media | ISO from the official Microsoft fwlink (go.microsoft.com, LinkID 2195280), SHA256 `3E4FA6D8…5325`. Microsoft publishes no hash for the Evaluation ISO, so the hash is recorded but cannot be compared with an official value. The agent MSI and `sysmon64.exe` have valid Authenticode signatures (Wazuh Inc., Microsoft) |
+| Licences | Microsoft licence terms accepted by the operator in the VMware console (the answer file has no `AcceptEula`). Sysinternals licence accepted by the operator (`provision-win.ps1 -AcceptSysinternalsEula`) |
 
-## Options
+**Evaluation status (P5): activated.** On 2026-12-25 00:17 UTC, `slmgr /ato` succeeded at the first attempt through a temporary NAT connection (official Microsoft activation endpoint, no rearm, no third-party service). Status `Licensed`, time-based evaluation ending **2027-06-23**. Diagnostics and result: `evidence/P5/windows-activation-diagnostics.txt`. In P4.6 three attempts had failed: 0x80072EE7 (no DHCP on VMnet8, the host VMware DHCP service is disabled and was left unchanged) then twice 0xC004E028 ("activation in progress") with a temporary static NAT address. Before the P5 attempt the guest had been restarted twice; the boot-time automatic attempts were logged offline (SPP events 8198 hr=0x8007139F and 8208 hr=0x80072EE7). The exact cause of 0xC004E028 was not isolated. The temporary NAT address was removed and the NIC disconnected after the attempt (no default route left).
 
-| Option | Satisfies "agents on target machines + registry modifications"? | RAM | Disk | Effort | Verdict |
-|--------|------------------------------------------------------------------|-----|------|--------|---------|
-| 1. Reuse an existing authorized lab Windows VM | Yes | 2–4 GB | depends | low | **Not available**: no such VM exists |
-| 2. Dedicated lightweight Windows VM, run alternately with WEB-LNX01 | **Yes**: live agent, live registry events, same pipeline | 2 GB guest (SOC 8 + WIN 2 GB ≈ WEB scenario + 0.5 GB) | ISO ~5 GB (temporary) + VM 12–15 GB used | 2–3 h | **Recommended** |
-| 3. Import authorized exported EVTX logs | **Partially**: shows parsing and rules, but no agent on a target and no live collection. Also needs an EVTX→JSON converter (extra dependency) | none | < 1 GB | 1–2 h | Fallback only, labeled "replayed" |
+## Build and provisioning (`infra/win-srv01/`)
 
-## Recommended approach: WIN-SRV01, Windows Server 2022 Evaluation (Server Core)
+| Step | Script | Notes |
+|------|--------|-------|
+| Create the VM and the unattended install | `New-WinVM.ps1 -Create` | Answer file and `firstlogon.ps1` on a FAT12 floppy built by `make_floppy.py`. Generated Administrator password in `%USERPROFILE%\SentinelOps-lab\secrets\win-srv01-admin.pass` (never in Git). PCIe root ports are declared, otherwise VMware refuses the LSI SAS controller ("No PCIe slot available") |
+| First logon | `firstlogon.ps1` | Lab IP, firewall ICMP rule, NTP, VMware Tools. Tools 12.5+ ships only `setup.exe` (no `setup64.exe`); the first install missed it and the script now accepts both |
+| Recovery channel | `winrm_ntlm.py` | Standard-library WinRM client (NTLMv2 + message encryption) for the guest's default WinRM listener. Used once to install VMware Tools without changing the host WinRM configuration |
+| Console fallback | `Send-WinKeys.ps1` | `vmcli MKS sendKeyEvent` with the `(HID usage << 16) \| 7` encoding. Ctrl+Alt+Del works; typing the password did not (rejected), so it is kept for single keys only |
+| Remove install media | `New-WinVM.ps1 -Finalize` | Deletes the seed floppy and disconnects both CDs. `C:\Windows\Panther\unattend.xml` was checked (passwords masked by Setup) and deleted |
+| Sysmon + agent | `provision-win.ps1 -AcceptSysinternalsEula` (through `Invoke-Win.ps1`) | Enrollment password copied as a temporary `enroll.pass` and deleted by the script (verified absent) |
+| Guest commands | `Invoke-Win.ps1` | vmrun guest operations as Administrator; output returned to the host |
 
-- **Media:** the official Windows Server 2022 Evaluation ISO from the Microsoft Evaluation Center (180-day evaluation, free), about 5 GB. Verify its SHA256 against the value Microsoft publishes. Delete the ISO after installation. Server Core is chosen over Windows 10/11 because it has no desktop shell and the smallest RAM and disk footprint.
-- **VM:** 2 vCPU, 2 GB RAM, 40 GB thin disk (about 12 GB used), NIC on VMnet2 with static IP 10.10.10.30 (already reserved in ARCHITECTURE.md). Temporary NAT access is needed only for Windows activation-free updates (optional). Run it **instead of** WEB-LNX01: SOC + WIN uses about 10 GB of guest RAM, the same as the Linux scenario.
-- **Software:**
-  - Wazuh agent 4.14.12 MSI, same version as the manager, enrolled with the existing password in a new group `win-srv`.
-  - Sysmon (Sysinternals) with a minimal config that keeps only event IDs 12, 13 and 14 under the persistence keys (`...\CurrentVersion\Run`, `RunOnce`, `Services`, `Winlogon`), plus 1 (process creation) and 3 (network).
-  - The Wazuh agent's native `<windows_registry>` FIM on the same keys as a second, Sysmon-independent source (periodic scan).
-- **Wazuh content:**
-  - `wazuh/shared/win-srv/agent.conf` collecting `Microsoft-Windows-Sysmon/Operational` and `Security` through `eventchannel`.
-  - One custom rule `100109`, "registry Run-key persistence" (Sysmon EID 13 on a Run key, MITRE T1547.001), with logtest cases built from a real event sample.
-- **Harmless validation:** `reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SentinelOpsTest /t REG_SZ /d C:\Windows\System32\notepad.exe /f`, then `reg delete ... /v SentinelOpsTest /f`. Expected: Sysmon 13, rule 100109, FIM registry alert 750/751. A negative test writes under a non-monitored key and must produce no alert. Nothing is executed.
-- **Compatibility:** uses the same manager, enrollment, dashboards (filter on `agent.name`) and evidence scripts. No change to Linux content.
-- **Risks:**
-  - Host RAM if both endpoints run together. Mitigation: never run WEB and WIN at the same time.
-  - Disk peak of about 20 GB during installation.
-  - Evaluation expiry after 180 days.
-  - Sysmon config noise. Mitigation: keep only the listed event IDs.
-- **Rollback:** take the `P3-baseline` snapshot of SOC before enrolling. To remove: delete agent 002 (`manage_agents -r 002`) and group `win-srv`, then delete the VM folder. Linux snapshots and content stay untouched.
-- **Estimated time:** 2–3 h, made of the ISO download, Server Core installation (20 min), agent and Sysmon (20 min), and rule plus tests (1 h).
+Snapshot: `P46-installed` (powered off, after Tools, before Sysmon/agent).
 
-Prerequisite decision for the user: authorize the download of the Evaluation ISO and the creation of WIN-SRV01. This is outside P4.5 scope by instruction.
+## Monitoring policy (low noise)
+
+| Category | Source | Configuration | Rules |
+|----------|--------|---------------|-------|
+| Authentication | Security channel (agent default) | stock query of the Windows agent | stock: 60122 (4625 failure), 67022/67028/67023 (4624/4672/4634) |
+| Process creation | Sysmon EID 1 | everything except the agent, Sysmon, WmiPrvSE and conhost | 100040 (L3) + stock 92xxx detections |
+| Network connections | Sysmon EID 3 | script hosts and LOLBins (powershell, cmd, certutil, bitsadmin, mshta, rundll32, regsvr32, wscript, cscript, curl) and ports 3389/5985/445 | 100041 (L3) + stock 921xx |
+| Registry | Sysmon EID 12/13/14 | only `\SOFTWARE\SentinelOpsLab` and `\CurrentVersion\Run*` | 100042-100044 (L5, lab key), 100045 (L10, Run/RunOnce, T1547.001) |
+| Registry FIM | Wazuh `windows_registry` | `HKLM\SOFTWARE\SentinelOpsLab` (64-bit, report_changes), HKLM Run and RunOnce (both views) + agent defaults; `W32Time\Config` ignored (rewritten on every scan) | stock 594/597/598 (keys), 750/751/752 (values) |
+| File FIM | Wazuh syscheck | `C:\SentinelOpsLab` in real time + agent defaults (12 h) | stock 550/553/554 |
+| Administrative activity | Security/System channels (agent default) | stock queries | stock Windows rules |
+
+Sysmon policy: `infra/win-srv01/sysmon-sentinelops.xml` (all other event types off: 138 Sysmon events in the 25 minutes between installation and the end of the tests). Wazuh group configuration: `wazuh/shared/win-srv/agent.conf`.
+
+**Rule engineering notes (verified on the real events):**
+
+- Eventchannel string fields are stored with doubled backslashes (`HKLM\\SOFTWARE\\...`), so path regexes use `\\+` separators.
+- Several stock level-0 rules claim events before a plain child of 61603/61605/61615 is evaluated (92028 PowerShell script, 92101 PowerShell TCP, 92300 Run key). 100040, 100041 and 100045 are therefore also children of those rules; stock children with a real detection are evaluated first and keep their level.
+- `wazuh-logtest` cannot decode eventchannel events. The Windows cases (`wazuh/tests/windows-cases.json`, built from real exported events by `make_windows_cases.py`) are replayed through the live analysisd queue by `wazuh/tests/replay_eventchannel.py`. Replayed alerts are labelled (`[SentinelOps replay]`, EventRecordID 9946000+n).
+- PowerShell renames a registry key by copy + delete (Sysmon logs EID 12, not 14), so 100044 is validated only by a derived replay.
+
+## Validation (2026-12-24)
+
+| Test | Result | Evidence |
+|------|--------|----------|
+| VM start, network (ping, no gateway, NAT disconnected), time sync | PASS | `evidence/P4.6/win-srv01-health.txt` |
+| Enrollment: agent 002 Active, group `win-srv`, version 4.14.12 | PASS | same |
+| Sysmon health: service and driver running, policy hash recorded | PASS | same |
+| Registry steps in `HKLM\SOFTWARE\SentinelOpsLab\P46Test`: create key, create value, modify, delete value, delete key. Each step generated (guest event log), collected and decoded (alerts.json), indexed and searchable through normalized fields (`data.win.eventdata.*`, `syscheck.*`) | 14/14 PASS (Sysmon 12/13 → 100042/100043, FIM 598/752/750/751/597) | `evidence/P4.6/p46-validate.jsonl`, `guest-events.jsonl`, `registry-steps.jsonl` |
+| Negative control `HKCU\Software\SentinelOpsNegative` (created and deleted) | no Sysmon event, no alert | same |
+| Failed authentication (`net use` with an unknown user) | 4625 → 60122 | same |
+| Run keys never written | 0 × 100045 live | same |
+| Rule cases (real samples + labelled replays) | 10/10 PASS | `evidence/P4.6/windows-replay-cases.jsonl` |
+| Cleanup: lab subkey and negative key absent, root lab key kept, Run key unchanged (only VMware Tools' `VMware User Process`, written before Sysmon was installed) | PASS | `guest-events.jsonl` |
+
+Volume in the first 31 minutes (`evidence/P4.6/windows-alert-volume.json`): 3 788 alerts, 320 of them level ≥ 5. Operator noise to know: every vmrun guest operation is a batch logon by `vmtoolsd.exe` (67022/67028/67023, level 3, 3 276 events during provisioning and tests, none when the operator is idle). The SCA CIS benchmark scan at agent start produced 360 compliance results (19007 failed checks are level 7 and count as security alerts). Registry and FIM: 32; Sysmon-based: 81; labelled replays: 16.
+
+## Rollback
+
+Stop WIN-SRV01. To remove it: `manage_agents -r 002` and `agent_groups -r -g win-srv` on SOC-WAZUH, remove `wazuh/shared/win-srv` and `9140-sentinelops-windows_rules.xml` from the deployment, then delete `vms\WIN-SRV01`. The Linux snapshots and content are untouched.

@@ -1,0 +1,20 @@
+# files under the lab path (FIM scope) with hashes
+# collected 2026-12-25T00:10:11Z on web-lnx01
+$ bash -c sudo ls -la --time-style=full-iso /srv/lab/inc0003 2>&1; sudo sha256sum /srv/lab/inc0003/* 2>&1 | head -20
+total 60
+drwxr-x--- 2 root root 4096 2026-12-25 00:09:37.292972317 +0000 .
+drwxr-x--- 3 root root 4096 2026-12-25 00:09:37.207971242 +0000 ..
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.304048318 +0000 doc-1.txt
+-rw-r--r-- 1 root root   24 2026-12-25 00:09:43.368049125 +0000 doc-10.txt
+-rw-r--r-- 1 root root   24 2026-12-25 00:09:43.375049214 +0000 doc-11.txt
+-rw-r--r-- 1 root root   24 2026-12-25 00:09:43.381049289 +0000 doc-12.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.310048394 +0000 doc-2.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.318048495 +0000 doc-3.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.325048583 +0000 doc-4.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.332048671 +0000 doc-5.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.339048760 +0000 doc-6.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.346048848 +0000 doc-7.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.354048949 +0000 doc-8.txt
+-rw-r--r-- 1 root root   23 2026-12-25 00:09:43.361049037 +0000 doc-9.txt
+-rw-r----- 1 root root   92 2026-12-25 00:09:37.213971318 +0000 payload.txt
+sha256sum: '/srv/lab/inc0003/*': No such file or directory

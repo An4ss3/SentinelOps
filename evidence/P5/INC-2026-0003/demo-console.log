@@ -1,0 +1,80 @@
+2026-12-25T00:07:09.2952181Z [OK] Incident attribué : INC-2026-0003 (compte d'exercice inc0003)
+2026-12-25T00:07:09.3144120Z [>>] Copie du dépôt (infra, wazuh, cti) sur SOC-WAZUH et WEB-LNX01
+2026-12-25T00:07:10.4298212Z [OK] Dépôt copié sur les deux machines
+2026-12-25T00:07:10.7300378Z [OK] Nettoyage préalable : état propre
+2026-12-25T00:07:10.7310524Z [OK] Préparation terminée (2 s) ; preuves : evidence\P5\INC-2026-0003
+2026-12-25T00:07:10.7480817Z == Ligne de base (INC-2026-0003)
+2026-12-25T00:07:11.3951653Z [INFO] Tableau de bord (depuis le 22/12) : télémétrie 38560 | alertes 1861 | élevées+critiques 333 | correspondances CTI 108 | corrélations 116
+2026-12-25T00:07:11.3961654Z [INFO] À montrer : https://10.10.10.10/app/dashboards#/view/sentinelops-executive-overview (cartes KPI)
+2026-12-25T00:07:11.3971698Z [OK] Ligne de base enregistrée (1 s)
+2026-12-25T00:07:11.4067492Z == Scénario d'incident (INC-2026-0003)
+2026-12-25T00:07:11.8198935Z [OK] Scénario lancé en arrière-plan sur WEB-LNX01 (aucun accès Internet, aucun outil offensif)
+2026-12-25T00:07:12.0718959Z [>>] 00:07:13Z  Début de l'exercice : alias de l'indicateur de labo 10.10.10.66 ajouté sur WEB-LNX01
+2026-12-25T00:07:12.0729309Z [>>] 00:07:14Z  Contrôle négatif : requête depuis 10.10.10.66 avec le mode démo OFF (aucun blocage attendu)
+2026-12-25T00:07:27.7109285Z [>>] 00:07:28Z  Mode démonstration de l'endiguement activé (blocage limité à l'indicateur de labo)
+2026-12-25T00:07:32.9357094Z [>>] 00:07:33Z  S1 Accès initial [REJEU] : 5 échecs SSH puis succès pour 'sentinel' depuis 10.10.10.66
+2026-12-25T00:07:38.1371479Z [>>] 00:07:37Z  S2 Persistance [RÉEL] : compte local créé
+2026-12-25T00:07:38.1381456Z [>>] 00:07:39Z  S2 Le nouveau compte ouvre une session
+2026-12-25T00:07:38.1391465Z [>>] 00:07:39Z  S3 Élévation [RÉEL] : compte ajouté au groupe sudo
+2026-12-25T00:07:43.3707591Z [>>] 00:07:41Z  S3 Commande sudo exécutée par le compte
+2026-12-25T00:07:48.6041409Z [>>] 00:07:49Z  S4 Trois échecs sudo puis succès [RÉEL]
+2026-12-25T00:07:48.6061522Z [INFO] Attente de l'expiration du contrôle négatif (environ 1 min 40) avant la requête C2
+2026-12-25T00:09:28.1937186Z [>>] 00:09:30Z  S5 Requête HTTP depuis l'indicateur 10.10.10.66 (C2 simulé) [LABO]
+2026-12-25T00:09:38.6272040Z [>>] 00:09:37Z  S5 Blocage vérifié sur WEB-LNX01
+2026-12-25T00:09:38.6282066Z [>>] 00:09:37Z  S6 Requête DNS vers c2-test.sentinelops.invalid [LABO]
+2026-12-25T00:09:38.6292076Z [>>] 00:09:37Z  S7 Charge utile au hash de labo déposée [LABO]
+2026-12-25T00:09:38.6312025Z [>>] 00:09:37Z  S7 Création massive de fichiers (simulation de rançongiciel) [RÉEL]
+2026-12-25T00:09:38.8435316Z [OK] Accès administrateur préservé pendant le blocage (nouvelle connexion SSH en 208 ms)
+2026-12-25T00:09:44.2792671Z [>>] 00:09:43Z  S7 Modification massive des fichiers [RÉEL]
+2026-12-25T00:09:44.2817813Z [OK] Scénario joué jusqu'à S7 (153 s)
+2026-12-25T00:09:44.2940077Z == Endiguement (INC-2026-0003)
+2026-12-25T00:09:44.5214612Z [INFO] Déclencheur : alerte CTI 100211 (requête depuis l'indicateur de labo 10.10.10.66), mode démonstration actif
+2026-12-25T00:09:44.5267235Z [OK] Règle iptables installée en 2 s (sondage toutes les 2 s)
+2026-12-25T00:09:44.5292491Z [OK] Requête depuis 10.10.10.66 pendant le blocage : HTTP 000 (bloquée)
+2026-12-25T00:09:44.5322790Z [OK] Protection contre les doublons : toujours une seule règle
+2026-12-25T00:09:44.5342734Z [OK] Administration préservée : admin_ssh_fresh_connection_during_block=yes connect_ms=208
+2026-12-25T00:09:44.7512076Z [INFO] Règle actuelle : -A INPUT -s 10.10.10.66/32 -m comment --comment SENTINELOPS-CONTAIN -j DROP
+2026-12-25T00:09:44.7512076Z [INFO] À montrer : console d'investigation, panneau « Containment actions » (100230) et « CTI matches »
+2026-12-25T00:09:44.7595206Z == Investigation forensique rapide - PB01 §4 (INC-2026-0003)
+2026-12-25T00:09:44.9876349Z [INFO] Attente de l'indexation des derniers événements (23 s)
+2026-12-25T00:10:09.0000837Z [>>] Collecte sur WEB-LNX01 : sessions, sshd, auditd (identité, sudoers, commandes), sudo, persistance, réseau, fichiers
+2026-12-25T00:10:09.7833476Z [INFO] collected 12 files in /tmp/INC-2026-0003-forensics
+2026-12-25T00:10:10.0198430Z [OK] Extraits hôte copiés (12 fichiers + SHA256SUMS)
+2026-12-25T00:10:10.0218615Z [>>] Chronologie depuis l'index (alertes liées au compte, à l'IP, au domaine ou au dossier de labo)
+2026-12-25T00:10:10.7530694Z [INFO] Quoi ? 6 corrélations : R1b 100107, R2 100101, R3 100102, R4 100103, R5 100104, R5 100106
+2026-12-25T00:10:10.7545764Z [INFO] Quand ? du 2026-12-25T00:07:13.676+0000 au 2026-12-25T00:09:44.172+0000
+2026-12-25T00:10:10.7570960Z [INFO] Où ? soc-wazuh, web-lnx01 | Comptes : inc0003, sentinel | Source : 10.10.10.66, 127.0.0.1
+2026-12-25T00:10:10.7601602Z [INFO] CTI : ip=10.10.10.66 (labo=true) ; sha256=96055213607231abb76cbc2bd334392c86b4512e1a71c8317a2bd9e05bdf0be4 (labo=true)
+2026-12-25T00:10:10.7626764Z [INFO] Après l'authentification : 188 événements (compte, sudo, fichiers, réseau, DNS)
+2026-12-25T00:10:10.7636764Z [INFO] Endiguement : 00:07:15 100232 skipped 10.10.10.66 (demonstration mode is off) ; 00:07:29 100230 block 10.10.10.66 (lab indicator matched; temporary DROP of inbound traffic)
+2026-12-25T00:10:10.7646729Z [OK] Questions d'investigation renseignées à partir de preuves indexées
+2026-12-25T00:10:10.9722091Z [OK] Collecte terminée, éradication autorisée (26 s)
+2026-12-25T00:10:10.9816732Z == Récupération (INC-2026-0003)
+2026-12-25T00:11:35.0003494Z [>>] 00:11:34Z  Levée automatique du blocage observée
+2026-12-25T00:11:35.0003494Z [>>] 00:11:34Z  Collecte forensique terminée : éradication autorisée
+2026-12-25T00:11:40.2282994Z [>>] 00:11:39Z  Récupération : compte, fichiers et alias supprimés
+2026-12-25T00:11:40.2332844Z [OK] Blocage levé automatiquement (attente observée 111 s après S7)
+2026-12-25T00:11:40.2367690Z [OK] Service rétabli pour l'adresse de labo (HTTP 200)
+2026-12-25T00:11:40.2427685Z [OK] Éradication : compte, fichiers, alias et règles supprimés
+2026-12-25T00:11:40.4587958Z [OK] Accès administrateur SSH disponible
+2026-12-25T00:11:40.4798525Z == Vérification et clôture (INC-2026-0003)
+2026-12-25T00:11:40.6977209Z [INFO] Attente de l'indexation des derniers événements (30 s)
+2026-12-25T00:12:11.2978160Z [OK] Contrôles de l'exercice : 21/21 réussis
+2026-12-25T00:12:12.9270498Z [OK] Mode démo OFF et aucune règle de blocage résiduelle
+2026-12-25T00:12:13.2460375Z [INFO] Latence de détection : n=10, médiane 907 ms, max 1736 ms | blocage : règle en 2 s, alerte 100230 à 2055 ms | levée après 121,0 s
+2026-12-25T00:12:13.2643203Z == Nettoyage (rejouable)
+2026-12-25T00:12:13.9030613Z [OK] WEB-LNX01 propre : mode démo OFF, aucune règle, aucun compte ni alias d'exercice
+2026-12-25T00:12:13.9987128Z [OK] Empreintes SHA256 des preuves : 23 fichiers (INC-2026-0003\SHA256SUMS.txt)
+2026-12-25T00:12:14.0038618Z == Bilan INC-2026-0003
+2026-12-25T00:12:14.0058637Z [OK] Démonstration complète réussie en 308 s
+2026-12-25T00:12:14.0068757Z [INFO] Preuves : evidence\P5\INC-2026-0003 (validate.jsonl, timeline.jsonl, forensics-web\, metrics.json, SHA256SUMS.txt)
+2026-12-25T00:13:48.1738889Z == Chronologie (INC-2026-0003)
+2026-12-25T00:13:48.9722829Z [OK] Chronologie écrite : 252 événements (timeline.md)
+2026-12-25T00:13:49.2899712Z == Nettoyage (rejouable)
+2026-12-25T00:13:50.4222397Z [OK] WEB-LNX01 propre : mode démo OFF, aucune règle, aucun compte ni alias d'exercice
+2026-12-25T00:13:50.5706649Z [OK] Empreintes SHA256 des preuves : 23 fichiers (INC-2026-0003\SHA256SUMS.txt)
+2026-12-25T00:14:22.9100604Z == Chronologie (INC-2026-0003)
+2026-12-25T00:14:23.7192659Z [OK] Chronologie écrite : 344 événements (timeline.md)
+2026-12-25T00:30:53.3715902Z == Nettoyage (rejouable)
+2026-12-25T00:30:54.7781472Z [OK] WEB-LNX01 propre : mode démo OFF, aucune règle, aucun compte ni alias d'exercice
+2026-12-25T00:30:54.9321907Z [OK] Empreintes SHA256 des preuves : 24 fichiers (INC-2026-0003\SHA256SUMS.txt)
