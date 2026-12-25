@@ -1,0 +1,9 @@
+# sshd journal since the incident start
+# collected 2026-12-25T10:23:40Z on web-lnx01
+$ bash -c journalctl -t sshd --since '2026-12-25 10:20:39' -o short-iso --no-pager | grep -E '10.10.10.66|inc0005' | head -40
+2026-12-25T10:20:58+00:00 web-lnx01 sshd[9470]: Failed password for sentinel from 10.10.10.66 port 40001 ssh2
+2026-12-25T10:20:58+00:00 web-lnx01 sshd[9471]: Failed password for sentinel from 10.10.10.66 port 40001 ssh2
+2026-12-25T10:20:58+00:00 web-lnx01 sshd[9472]: Failed password for sentinel from 10.10.10.66 port 40001 ssh2
+2026-12-25T10:20:58+00:00 web-lnx01 sshd[9473]: Failed password for sentinel from 10.10.10.66 port 40001 ssh2
+2026-12-25T10:20:58+00:00 web-lnx01 sshd[9474]: Failed password for sentinel from 10.10.10.66 port 40001 ssh2
+2026-12-25T10:21:03+00:00 web-lnx01 sshd[9536]: Accepted password for sentinel from 10.10.10.66 port 40002 ssh2

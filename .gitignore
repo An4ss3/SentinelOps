@@ -56,3 +56,6 @@ desktop.ini
 *.rar
 *.zip
 *.7z
+
+# Rapport LaTeX local (non publié)
+report/

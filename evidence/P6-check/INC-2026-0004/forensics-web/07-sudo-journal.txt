@@ -1,0 +1,49 @@
+# sudo journal since the incident start (lines naming the account)
+# collected 2026-12-25T10:16:35Z on web-lnx01
+$ bash -c journalctl _COMM=sudo --since '2026-12-25 10:13:35' -o short-iso --no-pager | grep -E 'inc0004' | grep -v -E 'pam_unix\(sudo:session\)' | head -60
+2026-12-25T10:13:39+00:00 web-lnx01 sudo[4432]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/userdel -r inc0004
+2026-12-25T10:13:39+00:00 web-lnx01 sudo[4436]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/rm -rf /srv/lab/inc0004
+2026-12-25T10:14:03+00:00 web-lnx01 sudo[4750]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash inc0004
+2026-12-25T10:14:05+00:00 web-lnx01 sudo[4766]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/su - inc0004 -c true
+2026-12-25T10:14:05+00:00 web-lnx01 sudo[4773]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo inc0004
+2026-12-25T10:14:07+00:00 web-lnx01 sudo[4840]: sentinel : PWD=/home/sentinel ; USER=inc0004 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/id
+2026-12-25T10:14:07+00:00 web-lnx01 sudo[4841]:  inc0004 : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/id
+2026-12-25T10:14:07+00:00 web-lnx01 sudo[4845]: sentinel : PWD=/home/sentinel ; USER=inc0004 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/true
+2026-12-25T10:14:07+00:00 web-lnx01 sudo[4846]: pam_unix(sudo:auth): authentication failure; logname=sentinel uid=1001 euid=0 tty= ruser=inc0004 rhost=  user=inc0004
+2026-12-25T10:14:09+00:00 web-lnx01 sudo[4846]: pam_unix(sudo:auth): auth could not identify password for [inc0004]
+2026-12-25T10:14:09+00:00 web-lnx01 sudo[4846]:  inc0004 : 1 incorrect password attempt ; PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/true
+2026-12-25T10:14:09+00:00 web-lnx01 sudo[4848]: sentinel : PWD=/home/sentinel ; USER=inc0004 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/true
+2026-12-25T10:14:09+00:00 web-lnx01 sudo[4849]: pam_unix(sudo:auth): authentication failure; logname=sentinel uid=1001 euid=0 tty= ruser=inc0004 rhost=  user=inc0004
+2026-12-25T10:14:12+00:00 web-lnx01 sudo[4849]: pam_unix(sudo:auth): auth could not identify password for [inc0004]
+2026-12-25T10:14:12+00:00 web-lnx01 sudo[4849]:  inc0004 : 1 incorrect password attempt ; PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/true
+2026-12-25T10:14:12+00:00 web-lnx01 sudo[4904]: sentinel : PWD=/home/sentinel ; USER=inc0004 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/true
+2026-12-25T10:14:12+00:00 web-lnx01 sudo[4905]: pam_unix(sudo:auth): authentication failure; logname=sentinel uid=1001 euid=0 tty= ruser=inc0004 rhost=  user=inc0004
+2026-12-25T10:14:13+00:00 web-lnx01 sudo[4905]: pam_unix(sudo:auth): auth could not identify password for [inc0004]
+2026-12-25T10:14:13+00:00 web-lnx01 sudo[4905]:  inc0004 : 1 incorrect password attempt ; PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/true
+2026-12-25T10:14:15+00:00 web-lnx01 sudo[4908]: sentinel : PWD=/home/sentinel ; USER=inc0004 ; COMMAND=/usr/bin/sudo -S -k -p  /usr/bin/id
+2026-12-25T10:14:15+00:00 web-lnx01 sudo[4909]:  inc0004 : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/id
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6474]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/install -d -m 0750 /srv/lab/inc0004
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6476]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/install -m 0640 /home/sentinel/sentinelops/cti/lab/lab-ioc-sample.txt /srv/lab/inc0004/payload.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6481]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-1.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6484]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-2.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6487]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-3.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6490]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-4.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6493]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-5.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6499]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-7.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6502]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-8.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6505]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-9.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6508]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-10.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6511]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-11.txt
+2026-12-25T10:16:03+00:00 web-lnx01 sudo[6514]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-12.txt
+2026-12-25T10:16:09+00:00 web-lnx01 sudo[6678]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-1.txt
+2026-12-25T10:16:09+00:00 web-lnx01 sudo[6681]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-2.txt
+2026-12-25T10:16:09+00:00 web-lnx01 sudo[6684]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-3.txt
+2026-12-25T10:16:09+00:00 web-lnx01 sudo[6688]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-4.txt
+2026-12-25T10:16:09+00:00 web-lnx01 sudo[6692]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-5.txt
+2026-12-25T10:16:09+00:00 web-lnx01 sudo[6696]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-6.txt
+2026-12-25T10:16:09+00:00 web-lnx01 sudo[6699]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-7.txt
+2026-12-25T10:16:10+00:00 web-lnx01 sudo[6703]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-8.txt
+2026-12-25T10:16:10+00:00 web-lnx01 sudo[6707]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-9.txt
+2026-12-25T10:16:10+00:00 web-lnx01 sudo[6711]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-10.txt
+2026-12-25T10:16:10+00:00 web-lnx01 sudo[6715]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-11.txt
+2026-12-25T10:16:10+00:00 web-lnx01 sudo[6719]: sentinel : PWD=/home/sentinel ; USER=root ; COMMAND=/usr/bin/tee /srv/lab/inc0004/doc-12.txt

@@ -1,0 +1,24 @@
+{
+    "incident":  "INC-2026-0005",
+    "window_start_ms":  1798194044879,
+    "window_end_ms":  1798194310760,
+    "exercise_duration_s":  265.9,
+    "detection_latency_ms":  {
+                                 "n":  10,
+                                 "min":  -5,
+                                 "median":  1122.5,
+                                 "max":  1381
+                             },
+    "containment_rule_installed_s":  "2",
+    "containment_alert_latency_ms":  1924,
+    "block_to_release_s":  121.0,
+    "forensics_hold":  "done",
+    "timings_s":  {
+                      "prepare_s":  2.1,
+                      "scenario_s":  153,
+                      "investigation_s":  24.6,
+                      "recovery_s":  89.5
+                  },
+    "ram_start_mb":  1228,
+    "ram_end_mb":  1123
+}

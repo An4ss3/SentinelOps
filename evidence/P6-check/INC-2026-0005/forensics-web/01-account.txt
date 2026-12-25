@@ -1,0 +1,6 @@
+# account identity and groups
+# collected 2026-12-25T10:23:40Z on web-lnx01
+$ bash -c id inc0005; getent passwd inc0005; getent group sudo
+uid=1001(inc0005) gid=1001(inc0005) groups=1001(inc0005),27(sudo)
+inc0005:x:1001:1001::/home/inc0005:/bin/bash
+sudo:x:27:sentinel,inc0005

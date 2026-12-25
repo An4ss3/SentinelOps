@@ -33,12 +33,12 @@ Tous les chiffres de ce document sont recalculés à partir des fichiers bruts d
 
 *Figure 2 : `docs/figures/fig2_correlation_tests.png`. Nombre de cas rejoués par règle et par type (positif, négatif, limite) dans la suite de régression P4.5 ; aucun échec.*
 
-## 2. Latence de détection (événements de laboratoire, bout en bout)
+## 2. Délai de détection côté manager (événements de laboratoire)
 
-Définition : horodatage de l'alerte sur SOC-WAZUH moins la marque `MARK` écrite sur WEB-LNX01 juste après la fin de l'action.
+Définition : délai observé entre la marque temporelle de l'action (`MARK`, écrite sur WEB-LNX01 juste après la fin de la commande) et l'émission de l'alerte par le Wazuh Manager (champ `timestamp` fixé par analysisd sur SOC-WAZUH). L'alerte est retrouvée dans l'index après coup : la transmission Filebeat, la disponibilité dans l'index et l'affichage dans le tableau de bord ne font **pas** partie du délai mesuré.
 
-- Les deux horloges sont synchronisées par NTP sur le SOC, avec un décalage de l'ordre de la milliseconde.
-- Une valeur négative signifie que l'alerte est antérieure à la fin d'une action en rafale : R5 se déclenche au 10e fichier, avant le 12e.
+- WEB-LNX01 est synchronisé sur le SOC (systemd-timesyncd, serveur chrony). Le décalage pendant les exercices n'a pas été mesuré ; un relevé postérieur (25/12, 11:26 UTC) indique −0,34 ms et une gigue de 1,25 ms (`evidence/P6-check/clock-sync-web-lnx01-20261225.txt`). Les écarts de quelques millisecondes ne sont pas interprétés.
+- Une valeur négative signifie que l'alerte est antérieure à la fin d'une action en rafale : R5 se déclenche au 10e fichier, la marque est imprimée après le 12e. Les 9 valeurs négatives P4 sont toutes des étapes R5. `analysis/latency_sensitivity.py` borne le délai mesuré depuis la 10e écriture : la médiane regroupée reste 631 ms sur tout l'intervalle et la moyenne augmente au plus de 28 ms (`evidence/metrics/latency_sensitivity.json`).
 
 | Population | n | min | médiane | moyenne | écart-type | max | P95 |
 |------------|---|-----|---------|---------|------------|-----|-----|
@@ -69,7 +69,7 @@ Par scénario (runs P4 regroupés, contrôles réussis uniquement) :
 
 Les sources passant par journald (sshd, sudo, dnsmasq) ont une latence plus élevée et plus dispersée (0,6–2,3 s) que FIM en temps réel (≈ 10 ms). Cela correspond à la lecture par lots du journal par l'agent. Ce constat vaut pour cet environnement, pas en général.
 
-*Figure 1 : `docs/figures/fig1_detection_latency.png`. Latence entre l'action et l'alerte indexée, par scénario de l'exercice INC-2026-0001 ; points : répétitions P4, trait : médiane, losange : run final.*
+*Figure 1 : `docs/figures/fig1_detection_latency.png`. Délai entre la marque de l'action et l'émission de l'alerte par le manager, par scénario de l'exercice INC-2026-0001 ; points : répétitions P4, trait : médiane, losange : run final.*
 
 ## 3. Endiguement et rétablissement (runs P4 1–5 et 7, n = 6)
 

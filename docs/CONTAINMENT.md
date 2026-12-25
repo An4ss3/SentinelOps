@@ -42,5 +42,5 @@ Install: `Deploy-Lab.ps1 -Step DeployContainment` (agent script + manager comman
 ## Limitations
 
 - Lab simulation: the "attacker" is an alias address on the endpoint's loopback (`10.10.10.66/32`), because no second attacking host exists. The DROP rule therefore blocks a local source. The mechanism is the same for a remote source.
-- Wazuh schedules one reversal per add, including skipped ones. A skipped add followed by a real block within the timeout would release the block early. The exercise waits for the timeout to expire between the negative control and the real block.
+- A block triggered earlier in the scenario (the replayed SSH lines also match the lab IP) must be released before the C2 request. Since the post-P5 review the scenario waits for a verified released state (no SentinelOps rule and a logged release, bounded to 240 s) instead of a fixed delay; the former lower bound after the negative control is kept as a safeguard (`evidence/P6-check/README.md`).
 - IPv4 only; no OUTPUT blocking; no persistence across reboot (rules are lost at reboot by design, which also limits the impact of a mistake).

@@ -1,0 +1,61 @@
+# auditd identity changes (time, auid, command, file)
+# collected 2026-12-25T10:16:35Z on web-lnx01
+$ bash -c for f in /var/log/audit/audit.log.1 /var/log/audit/audit.log ; do sudo ausearch -if $f -k identity -ts 12/25/26 10:13:35 -i 2>/dev/null; done | grep -E '^type=(SYSCALL|PATH)' | sed -E -e 's/^type=SYSCALL msg=audit\(([^)]*)\).* auid=([^ ]+) .* comm=([^ ]+) exe=([^ ]+).*/\1 auid=\2 comm=\3 exe=\4/' -e 's/^type=PATH msg=audit\(([^)]*)\).* name=([^ ]+) .*/\1   file=\2/' | head -60
+12/25/26 10:14:03.130:2414   file=/etc/passwd
+12/25/26 10:14:03.130:2414 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.130:2415   file=/etc/group
+12/25/26 10:14:03.130:2415 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.130:2416   file=/etc/gshadow
+12/25/26 10:14:03.130:2416 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.133:2417   file=/etc/shadow
+12/25/26 10:14:03.133:2417 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.138:2420   file=/etc/passwd
+12/25/26 10:14:03.138:2420   file=/etc/passwd
+12/25/26 10:14:03.138:2420   file=/etc/passwd+
+12/25/26 10:14:03.138:2420   file=/etc/
+12/25/26 10:14:03.138:2420   file=/etc/
+12/25/26 10:14:03.138:2420 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.140:2421   file=/etc/shadow
+12/25/26 10:14:03.140:2421   file=/etc/shadow
+12/25/26 10:14:03.140:2421   file=/etc/shadow+
+12/25/26 10:14:03.140:2421   file=/etc/
+12/25/26 10:14:03.140:2421   file=/etc/
+12/25/26 10:14:03.140:2421 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.143:2422   file=/etc/group
+12/25/26 10:14:03.143:2422   file=/etc/group
+12/25/26 10:14:03.143:2422   file=/etc/group+
+12/25/26 10:14:03.143:2422   file=/etc/
+12/25/26 10:14:03.143:2422   file=/etc/
+12/25/26 10:14:03.143:2422 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.144:2423   file=/etc/gshadow
+12/25/26 10:14:03.144:2423   file=/etc/gshadow
+12/25/26 10:14:03.144:2423   file=/etc/gshadow+
+12/25/26 10:14:03.144:2423   file=/etc/
+12/25/26 10:14:03.144:2423   file=/etc/
+12/25/26 10:14:03.144:2423 auid=sentinel comm=useradd exe=/usr/sbin/useradd
+12/25/26 10:14:03.181:2443   file=/etc/shadow
+12/25/26 10:14:03.181:2443   file=/etc/shadow
+12/25/26 10:14:03.181:2443   file=/etc/nshadow
+12/25/26 10:14:03.181:2443   file=/etc/
+12/25/26 10:14:03.181:2443   file=/etc/
+12/25/26 10:14:03.181:2443 auid=sentinel comm=chpasswd exe=/usr/sbin/chpasswd
+12/25/26 10:14:05.225:2481   file=/etc/passwd
+12/25/26 10:14:05.225:2481 auid=sentinel comm=usermod exe=/usr/sbin/usermod
+12/25/26 10:14:05.226:2482   file=/etc/shadow
+12/25/26 10:14:05.226:2482 auid=sentinel comm=usermod exe=/usr/sbin/usermod
+12/25/26 10:14:05.226:2483   file=/etc/group
+12/25/26 10:14:05.226:2483 auid=sentinel comm=usermod exe=/usr/sbin/usermod
+12/25/26 10:14:05.226:2484   file=/etc/gshadow
+12/25/26 10:14:05.226:2484 auid=sentinel comm=usermod exe=/usr/sbin/usermod
+12/25/26 10:14:05.228:2487   file=/etc/group
+12/25/26 10:14:05.228:2487   file=/etc/group
+12/25/26 10:14:05.228:2487   file=/etc/group+
+12/25/26 10:14:05.228:2487   file=/etc/
+12/25/26 10:14:05.228:2487   file=/etc/
+12/25/26 10:14:05.228:2487 auid=sentinel comm=usermod exe=/usr/sbin/usermod
+12/25/26 10:14:05.228:2488   file=/etc/gshadow
+12/25/26 10:14:05.228:2488   file=/etc/gshadow
+12/25/26 10:14:05.228:2488   file=/etc/gshadow+
+12/25/26 10:14:05.228:2488   file=/etc/
+12/25/26 10:14:05.228:2488   file=/etc/
+12/25/26 10:14:05.228:2488 auid=sentinel comm=usermod exe=/usr/sbin/usermod

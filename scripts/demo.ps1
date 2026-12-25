@@ -15,7 +15,8 @@
 param(
     [ValidateSet('Status', 'Preflight', 'Prepare', 'Baseline', 'Scenario', 'Containment', 'Investigation', 'Recovery',
         'Verify', 'Timeline', 'Cleanup', 'Full', 'WindowsEvidence')][string]$Step = 'Status',
-    [string]$LabRoot = "$env:USERPROFILE\SentinelOps-lab"
+    [string]$LabRoot = "$env:USERPROFILE\SentinelOps-lab",
+    [ValidatePattern('^[A-Za-z0-9._-]+$')][string]$EvidenceSet = 'P5'   # dossier evidence\<EvidenceSet>\<INC> (les preuves existantes ne sont jamais modifiées)
 )
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path "$PSScriptRoot\..").Path
@@ -90,7 +91,7 @@ function Follow([string]$acc, [string]$until, [int]$timeoutSec, [hashtable]$seen
                 $seen[$Matches[2]] = $true; $t = [DateTimeOffset]::FromUnixTimeMilliseconds([int64]$Matches[1]).UtcDateTime
                 $lbl = if ($Labels.Contains($Matches[2])) { $Labels[$Matches[2]] } else { $Matches[2] }
                 Act ("{0:HH:mm:ss}Z  {1}" -f $t, $lbl)
-                if ($Matches[2] -eq 'S4-sudo-after-failures') { Info "Attente de l'expiration du contrôle négatif (environ 1 min 40) avant la requête C2" }
+                if ($Matches[2] -eq 'S4-sudo-after-failures') { Info "Attente vérifiée de la levée du blocage précédent avant la requête C2 (environ 1 min 40)" }
             }
         }
         if (($act -join "`n") -match [regex]::Escape($until)) { return $act }
@@ -148,7 +149,7 @@ function Step-Prepare {
     $w = KV (WebFile "$Repo\infra\demo\web-status.sh")
     if ($w.exercise_running -eq 'yes') { throw 'Un exercice est déjà en cours sur WEB-LNX01 : attendre sa fin ou lancer -Step Cleanup.' }
     $inc = Next-IncidentId; $acc = 'inc' + $inc.Substring(9)
-    $ev = "$Repo\evidence\P5\$inc"; if (Test-Path $ev) { throw "Le dossier de preuves $ev existe déjà" }
+    $ev = "$Repo\evidence\$EvidenceSet\$inc"; if (Test-Path $ev) { throw "Le dossier de preuves $ev existe déjà" }
     New-Item -ItemType Directory -Force $ev | Out-Null; $script:EvDir = $ev
     Save-State ([pscustomobject]@{ inc = $inc; acc = $acc; evidence = $ev; prepared = (Get-Date).ToUniversalTime().ToString('o'); timings = [pscustomobject]@{}; admin = '' ; ram_start_mb = (HostRam) })
     Ok "Incident attribué : $inc (compte d'exercice $acc)"
@@ -163,7 +164,7 @@ function Step-Prepare {
     Ok 'Dépôt copié sur les deux machines'
     $c = KV (WebFile "$Repo\infra\demo\web-cleanup.sh")
     Check ($c.demo_mode -eq 'OFF' -and $c.block_rules -eq '0' -and $c.leftover_accounts -eq '0' -and $c.lab_alias -eq '0') 'Nettoyage préalable : état propre' 'Nettoyage préalable incomplet'
-    Ok "Préparation terminée ($(Elapsed $t0)) ; preuves : evidence\P5\$inc"
+    Ok "Préparation terminée ($(Elapsed $t0)) ; preuves : evidence\$EvidenceSet\$inc"
     Set-Timing 'prepare_s' $t0
 }
 
@@ -204,6 +205,7 @@ function Step-Containment {
     $act = Activity $s.acc; $i = KV ($act | Where-Object { $_ -like 'INFO *' } | ForEach-Object { ($_ -replace '^INFO ', '') -split ' ' })
     if (-not ($act -match 'S5-blocked-check')) { Ko "Le blocage n'a pas encore eu lieu (lancer -Step Scenario)"; return }
     Info "Déclencheur : alerte CTI 100211 (requête depuis l'indicateur de labo $LABIP), mode démonstration actif"
+    Check ($i.s5_precondition -in 'released', $null) "Précondition S5 vérifiée : blocage précédent levé (attente $($i.s5_wait_s) s, règles avant S5 : $($i.rules_before_s5))" 'Précondition S5 non atteinte : le blocage précédent n''était pas levé'
     Check ($i.rule_installed -eq '1') "Règle iptables installée en $($i.block_latency_s) s (sondage toutes les 2 s)" 'Aucune règle de blocage installée'
     Check ($i.http_during_block -in '000', '') "Requête depuis $LABIP pendant le blocage : HTTP $($i.http_during_block) (bloquée)" "Requête depuis $LABIP non bloquée (HTTP $($i.http_during_block))"
     Check ($i.rules_after_duplicate_attempt -eq '1') 'Protection contre les doublons : toujours une seule règle' "Doublon : $($i.rules_after_duplicate_attempt) règles"
@@ -354,7 +356,7 @@ function Step-Full {
     $s = Get-State
     Banner "Bilan $($s.inc)"
     if ($script:Failures -eq 0) { Ok "Démonstration complète réussie en $(Elapsed $t0)" } else { Ko "$($script:Failures) contrôle(s) en échec ; durée $(Elapsed $t0)" }
-    Info "Preuves : evidence\P5\$($s.inc) (validate.jsonl, timeline.jsonl, forensics-web\, metrics.json, SHA256SUMS.txt)"
+    Info "Preuves : $($s.evidence.Substring($Repo.Length + 1)) (validate.jsonl, timeline.jsonl, forensics-web\, metrics.json, SHA256SUMS.txt)"
 }
 
 function Step-WindowsEvidence {
@@ -362,7 +364,7 @@ function Step-WindowsEvidence {
     $t0 = Get-Date; $r = Running
     Check ($r.SOC -and $r.WIN -and -not $r.WEB) 'SOC-WAZUH et WIN-SRV01 allumées, WEB-LNX01 arrêtée' 'Configuration attendue : SOC + WIN allumées, WEB arrêtée'
     if (-not ($r.SOC -and $r.WIN) -or $r.WEB) { return }
-    $ev = "$Repo\evidence\P5\windows-$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))"; New-Item -ItemType Directory -Force $ev | Out-Null; $script:EvDir = $ev
+    $ev = "$Repo\evidence\$EvidenceSet\windows-$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))"; New-Item -ItemType Directory -Force $ev | Out-Null; $script:EvDir = $ev
     $a = Soc 'sudo /var/ossec/bin/agent_control -i 002 | grep -E "Status|Operating system|Client version"'
     Save-Ev 'agent.txt' $a
     Check ([bool]($a -match 'Status:\s+Active')) "Agent win-srv01 actif ($((($a -match 'Client version') -replace '.*:\s+','') -join ''))" 'Agent win-srv01 non actif'

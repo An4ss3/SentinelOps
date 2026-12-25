@@ -1,0 +1,318 @@
+{
+ "method": "Sensitivity of the detection-delay statistics to the R5 reference-mark convention.\n\nThe delay of a step is L = t_alert - t_mark, where t_alert is the alert timestamp set by the Wazuh manager\n(analysisd, SOC clock) and t_mark the mark printed on the target right after the step command returns.\nR5 steps write 12 files, but the rule fires on the 10th FIM event, so for R5 the mark lies after the trigger\nand L under-estimates the delay measured from the triggering write (t10): L_trig = L + (t_mark - t10).\n\nt10 is bounded from the marks of the scenario script (infra/exercise/incident-activity.sh):\n  - creation step: the 12 files are written after the previous mark (S7-payload-hash), so t10 > m_payload;\n  - modification step: the loop starts after `sleep 6` following S7-mass-create, so t10 > m_create + 6000 ms;\n  - when the forensic file listing (10-files.txt) was collected after the modification step, the mtime of\n    doc-10.txt gives t10 for the modification step directly (target clock, same clock as the mark).\nHence L <= L_trig < L + (t_mark - lower_bound(t10)). Every statistic is recomputed with each R5 value set\nto its upper bound; order statistics are monotone, so a median that is equal at both ends of the interval is\nunchanged for any value inside it. Cross-host clock offset is not corrected (it was not measured): it affects\nthe raw values and the corrected values in the same way.",
+ "P4_reference_runs_pooled": {
+  "raw": {
+   "n": 57,
+   "min": -24.0,
+   "median": 631.0,
+   "mean": 761.5,
+   "max": 2303.0,
+   "p95": 1962.8
+  },
+  "r5_at_upper_bound": {
+   "n": 57,
+   "min": 10.0,
+   "median": 631.0,
+   "mean": 789.2,
+   "max": 2303.0,
+   "p95": 1962.8
+  },
+  "r5_excluded": {
+   "n": 45,
+   "min": 10.0,
+   "median": 1140.0,
+   "mean": 939.2,
+   "max": 2303.0,
+   "p95": 2124.2
+  },
+  "negative_values": 9,
+  "negative_values_all_r5": true,
+  "median_unchanged_over_r5_interval": true,
+  "r5": [
+   {
+    "run": "run1",
+    "L_ms": -1.0,
+    "kind": "create",
+    "upper_ms": 97.0,
+    "step": "create"
+   },
+   {
+    "run": "run1",
+    "L_ms": 11.0,
+    "kind": "modify",
+    "upper_ms": 109.0,
+    "step": "modify"
+   },
+   {
+    "run": "run2",
+    "L_ms": -9.0,
+    "kind": "create",
+    "upper_ms": 93.0,
+    "step": "create"
+   },
+   {
+    "run": "run2",
+    "L_ms": 256.0,
+    "kind": "modify",
+    "upper_ms": 369.0,
+    "step": "modify"
+   },
+   {
+    "run": "run3",
+    "L_ms": -24.0,
+    "kind": "create",
+    "upper_ms": 168.0,
+    "step": "create"
+   },
+   {
+    "run": "run3",
+    "L_ms": -14.0,
+    "kind": "modify",
+    "upper_ms": 151.0,
+    "step": "modify"
+   },
+   {
+    "run": "run4",
+    "L_ms": -14.0,
+    "kind": "create",
+    "upper_ms": 114.0,
+    "step": "create"
+   },
+   {
+    "run": "run4",
+    "L_ms": -14.0,
+    "kind": "modify",
+    "upper_ms": 154.0,
+    "step": "modify"
+   },
+   {
+    "run": "run5",
+    "L_ms": -13.0,
+    "kind": "create",
+    "upper_ms": 117.0,
+    "step": "create"
+   },
+   {
+    "run": "run5",
+    "L_ms": -9.0,
+    "kind": "modify",
+    "upper_ms": 140.0,
+    "step": "modify"
+   },
+   {
+    "run": "run7",
+    "L_ms": 986.0,
+    "kind": "create",
+    "upper_ms": 1100.0,
+    "step": "create"
+   },
+   {
+    "run": "run7",
+    "L_ms": -11.0,
+    "kind": "modify",
+    "upper_ms": 109.0,
+    "step": "modify"
+   }
+  ]
+ },
+ "INC-2026-0002": {
+  "raw": {
+   "n": 10,
+   "min": -7.0,
+   "median": 311.0,
+   "mean": 584.8,
+   "max": 1584.0
+  },
+  "r5_at_upper_bound": {
+   "n": 10,
+   "min": 7.0,
+   "median": 311.0,
+   "mean": 601.9,
+   "max": 1584.0
+  },
+  "r5_excluded": {
+   "n": 8,
+   "min": 7.0,
+   "median": 311.0,
+   "mean": 601.5,
+   "max": 1584.0
+  },
+  "negative_values": 1,
+  "negative_values_all_r5": true,
+  "median_unchanged_over_r5_interval": true,
+  "r5": [
+   {
+    "run": "INC-2026-0002",
+    "L_ms": -7.0,
+    "kind": "create",
+    "upper_ms": 73.0,
+    "step": "create"
+   },
+   {
+    "run": "INC-2026-0002",
+    "L_ms": 1043.0,
+    "kind": "modify",
+    "upper_ms": 1134.0,
+    "trigger_based_ms": 1058.6,
+    "step": "modify"
+   }
+  ],
+  "modify_step_trigger_based_from_mtime": {
+   "n": 10,
+   "min": -7.0,
+   "median": 311.0,
+   "mean": 586.4,
+   "max": 1584.0
+  }
+ },
+ "INC-2026-0003": {
+  "raw": {
+   "n": 10,
+   "min": -9.0,
+   "median": 907.0,
+   "mean": 663.8,
+   "max": 1736.0
+  },
+  "r5_at_upper_bound": {
+   "n": 10,
+   "min": 5.0,
+   "median": 907.0,
+   "mean": 680.5,
+   "max": 1736.0
+  },
+  "r5_excluded": {
+   "n": 8,
+   "min": 5.0,
+   "median": 931.0,
+   "mean": 831.2,
+   "max": 1736.0
+  },
+  "negative_values": 2,
+  "negative_values_all_r5": true,
+  "median_unchanged_over_r5_interval": true,
+  "r5": [
+   {
+    "run": "INC-2026-0003",
+    "L_ms": -9.0,
+    "kind": "create",
+    "upper_ms": 70.0,
+    "step": "create"
+   },
+   {
+    "run": "INC-2026-0003",
+    "L_ms": -3.0,
+    "kind": "modify",
+    "upper_ms": 85.0,
+    "trigger_based_ms": 13.0,
+    "step": "modify"
+   }
+  ],
+  "modify_step_trigger_based_from_mtime": {
+   "n": 10,
+   "min": -9.0,
+   "median": 907.0,
+   "mean": 665.4,
+   "max": 1736.0
+  }
+ },
+ "INC-2026-0004": {
+  "raw": {
+   "n": 9,
+   "min": -23.0,
+   "median": 991.0,
+   "mean": 844.0,
+   "max": 1953.0
+  },
+  "r5_at_upper_bound": {
+   "n": 9,
+   "min": 50.0,
+   "median": 991.0,
+   "mean": 867.7,
+   "max": 1953.0
+  },
+  "r5_excluded": {
+   "n": 7,
+   "min": 50.0,
+   "median": 1219.0,
+   "mean": 1088.3,
+   "max": 1953.0
+  },
+  "negative_values": 1,
+  "negative_values_all_r5": true,
+  "median_unchanged_over_r5_interval": true,
+  "r5": [
+   {
+    "run": "INC-2026-0004",
+    "L_ms": -23.0,
+    "kind": "create",
+    "upper_ms": 94.0,
+    "step": "create"
+   },
+   {
+    "run": "INC-2026-0004",
+    "L_ms": 1.0,
+    "kind": "modify",
+    "upper_ms": 97.0,
+    "trigger_based_ms": 17.5,
+    "step": "modify"
+   }
+  ],
+  "modify_step_trigger_based_from_mtime": {
+   "n": 9,
+   "min": -23.0,
+   "median": 991.0,
+   "mean": 845.8,
+   "max": 1953.0
+  }
+ },
+ "INC-2026-0005": {
+  "raw": {
+   "n": 10,
+   "min": -5.0,
+   "median": 1122.5,
+   "mean": 865.2,
+   "max": 1381.0
+  },
+  "r5_at_upper_bound": {
+   "n": 10,
+   "min": 2.0,
+   "median": 1131.5,
+   "mean": 882.3,
+   "max": 1381.0
+  },
+  "r5_excluded": {
+   "n": 8,
+   "min": 2.0,
+   "median": 1131.5,
+   "mean": 936.4,
+   "max": 1381.0
+  },
+  "negative_values": 1,
+  "negative_values_all_r5": true,
+  "median_unchanged_over_r5_interval": false,
+  "r5": [
+   {
+    "run": "INC-2026-0005",
+    "L_ms": 1166.0,
+    "kind": "create",
+    "upper_ms": 1247.0,
+    "step": "create"
+   },
+   {
+    "run": "INC-2026-0005",
+    "L_ms": -5.0,
+    "kind": "modify",
+    "upper_ms": 85.0,
+    "trigger_based_ms": 13.0,
+    "step": "modify"
+   }
+  ],
+  "modify_step_trigger_based_from_mtime": {
+   "n": 10,
+   "min": 2.0,
+   "median": 1122.5,
+   "mean": 867.0,
+   "max": 1381.0
+  }
+ }
+}

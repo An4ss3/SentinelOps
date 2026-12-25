@@ -1,0 +1,14 @@
+# active response decisions since the incident start
+# collected 2026-12-25T10:23:40Z on web-lnx01
+$ bash -c sudo awk -v s='2026-12-25T10:20:39Z' -F'"ts": "' '{split($2, a, "\""); if (a[1] >= s) print}' /var/ossec/logs/sentinelops-containment.log
+{"sentinelops_ar": {"action": "release", "ip": "", "reason": "manual release of all SentinelOps rules (no SentinelOps rule present)", "rule_id": ""}, "ts": "2026-12-25T10:20:43Z"}
+{"sentinelops_ar": {"action": "release", "ip": "", "reason": "manual release of all SentinelOps rules (no SentinelOps rule present)", "rule_id": ""}, "ts": "2026-12-25T10:20:44Z"}
+{"sentinelops_ar": {"action": "skipped", "ip": "10.10.10.66", "reason": "demonstration mode is off", "rule_id": "100211"}, "ts": "2026-12-25T10:20:45Z"}
+{"sentinelops_ar": {"action": "block", "agent": "web-lnx01", "alert_id": "1798194059.37047836", "ip": "10.10.10.66", "reason": "lab indicator matched; temporary DROP of inbound traffic", "rule_id": "100210"}, "ts": "2026-12-25T10:20:59Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-25T10:20:59Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-25T10:20:59Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-25T10:20:59Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "execd reports an active response for this key", "rule_id": "100210"}, "ts": "2026-12-25T10:20:59Z"}
+{"sentinelops_ar": {"action": "release", "ip": "10.10.10.66", "reason": "timeout reached, automatic reversal", "removed": 1, "rule_id": "100210"}, "ts": "2026-12-25T10:23:00Z"}
+{"sentinelops_ar": {"action": "block", "agent": "web-lnx01", "alert_id": "1798194181.41773122", "ip": "10.10.10.66", "reason": "lab indicator matched; temporary DROP of inbound traffic", "rule_id": "100211"}, "ts": "2026-12-25T10:23:01Z"}
+{"sentinelops_ar": {"action": "duplicate", "ip": "10.10.10.66", "reason": "iptables rule already present", "rule_id": "100211"}, "ts": "2026-12-25T10:23:07Z"}

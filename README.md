@@ -15,7 +15,7 @@ A reproducible mini Security Operations Center built on Wazuh. It collects and n
 
 ## Overview
 
-SentinelOps is an academic project in incident management (engineering cycle, SOC track). It implements four parts in an isolated lab:
+SentinelOps is an academic engineering project in incident management (engineering cycle, SOC track). It implements four parts in an isolated lab:
 
 1. **Log management:**
    - Linux endpoint: authentication, sudo, auditd process and network activity, nginx, DNS and file integrity, collected with a low-noise policy;
@@ -142,10 +142,12 @@ All metrics are recomputed from raw evidence by `analysis/evaluate.py` ([docs/EV
 | Containment safety | mode off, protected addresses, non-designated IP, feed rule refused, duplicates, reversal | 15/15 |
 | Dashboard vs index | 6 executive KPIs compared with direct counts, same window | 6/6 identical |
 | Dashboard interaction (CDP, P4.6) | table totals, Agent control (Linux and Windows), DQL query, tooltip, bar click-to-filter, platform split | 8/8 |
-| Windows registry, live (P4.6 and P5) | create/modify/delete key and value in a disposable lab key: Sysmon + FIM, normalized searches, negative control | 14/14 and 13/13 |
+| Windows registry, live (P4.6 acceptance) | create/modify/delete key and value in a disposable lab key: Sysmon + FIM, normalized searches, negative control, failed logon 4625 | 14/14 |
+| Windows registry, live (P5 demonstration sequence) | same checks on another disposable key, without the failed-logon check | 13/13 |
 | Windows rules, replay of real events | 100040-100045, 60122 (Run key and rename by labelled replay only) | 10/10 |
+| End-to-end, post-review checks (P6, `evidence/P6-check/`) | state-based synchronisation before S5; INC-2026-0004 revealed an empty-file hash race (payload hashed while written), fixed by atomic staging, then INC-2026-0005 | 19/21 (failed), then 21/21 |
 
-- **Detection latency** (action to indexed alert, 6 exercise runs pooled, n = 57): median 0.63 s, P95 1.96 s, max 2.30 s.
+- **Detection delay** (action mark on the target to alert emission by the Wazuh manager; Filebeat shipping, index availability and dashboard display are not measured; 6 exercise runs pooled, n = 57): median 0.63 s, P95 1.96 s, max 2.30 s. Negative values are R5 bursts (mark printed after the 12th write, rule fired on the 10th); `analysis/latency_sensitivity.py` shows that the pooled median does not depend on them.
 - **Final rehearsal (INC-2026-0003):** detection median 0.91 s (n = 10, max 1.74 s); block rule within 2 s; block 121 s; forensic collection 26 s; full demonstration 5 min 8 s.
 - **Containment:** firewall rule present within 2 s in 6/6 runs; block duration 120–122 s (timeout 120 s).
 - **Live CTI ingestion:** 1.5–9 s when the lists are unchanged, 16–23 s when they change (includes the manager restart).
@@ -195,7 +197,7 @@ The step-by-step guide is in [docs/INSTALL.md](docs/INSTALL.md). Generated crede
   - domains are matched exactly, without sub-domains.
 - **Correlation:** `gpasswd` group changes and invalid-user SSH failures are not correlated. Events closer than about 10 ms can be missed.
 - **Lab only:** single-node indexer (yellow status), one target at a time, SSH brute force replayed rather than executed, laboratory indicators in the exercise.
-- **Remaining work:** the defense itself (live run or recorded video; no video has been recorded yet) and the academic report.
+- **Remaining work:** the defense itself (live run or recorded video; no video has been recorded yet). The academic report is kept outside this repository.
 
 Audit results and residual risks: [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT.md). Requirements traceability: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
@@ -212,4 +214,4 @@ infra/          host, soc-wazuh, web-lnx01, win-srv01,       evidence/     sanit
 
 ## Author
 
-Anasse Harki, ENSA Fès. Academic project, 2026.
+Anasse Harki, ENSA Fès. Academic engineering project, 2026.

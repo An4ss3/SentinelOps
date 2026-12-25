@@ -17,11 +17,12 @@ RELEASE_WAIT="${RELEASE_WAIT:-200}"
 mark() { echo "MARK $(date +%s%3N) $1"; }
 info() { echo "INFO $*"; }
 PW="$(openssl rand -hex 12)"
-cleanup() { sudo userdel -r "$ACC" >/dev/null 2>&1 || true; sudo ip addr del "$LABIP/32" dev lo 2>/dev/null || true; sudo rm -rf "$DIR"; }
+cleanup() { sudo rm -f "/var/tmp/$ACC-payload.txt"; sudo userdel -r "$ACC" >/dev/null 2>&1 || true; sudo ip addr del "$LABIP/32" dev lo 2>/dev/null || true; sudo rm -rf "$DIR"; }
 trap 'sudo sentinelops-contain-mode disable >/dev/null 2>&1 || true; cleanup' EXIT
 cleanup
 http_from_lab() { curl -s -o /dev/null -m 5 --interface "$LABIP" -w '%{http_code}' http://10.10.10.20/ 2>/dev/null; }
 
+T_START=$(date +%s)
 info "incident=$INC"
 mark BASELINE-END
 sudo ip addr add "$LABIP/32" dev lo
@@ -57,9 +58,23 @@ sleep 2
 printf '%s\n' "$PW" | sudo -u "$ACC" sudo -S -k -p '' /usr/bin/id >/dev/null; mark S4-sudo-after-failures
 
 # ---- S5 C2 web request from the lab IoC address (GENUINE HTTP, LAB indicator) -> CTI match + containment
-# execd schedules a reversal for every add, including the skipped negative control: wait until it has expired so
-# that it cannot release the real block early (timeout 120 s)
-while [ $(( $(date +%s) - T_NEG )) -lt 135 ]; do sleep 2; done
+# Precondition, verified from state (P5 review: with the former fixed 135 s wait, the S1 block - triggered by the
+# replayed SSH lines (100210) - was released only 412 ms before S5): no SentinelOps rule in INPUT AND the last
+# block/release decision for the lab IP in the containment log is a release (or there was no block). The former
+# lower bound (negative control + 120 s timeout + margin) is kept as a safeguard. Bounded wait, failure is reported.
+CLOG=/var/ossec/logs/sentinelops-containment.log
+released_state() {
+  [ "$(sudo iptables -S INPUT | grep -c SENTINELOPS-CONTAIN)" -eq 0 ] || return 1
+  local last; last="$(sudo grep -F "\"ip\": \"$LABIP\"" "$CLOG" | grep -E '"action": "(block|release)"' | tail -1)"
+  [ -z "$last" ] || [ "$(date -d "$(sed -E 's/.*"ts": "([^"]+)".*/\1/' <<<"$last")" +%s)" -lt "$T_START" ] || grep -q '"action": "release"' <<<"$last"
+}
+t5=$(date +%s); S5_WAIT_MAX="${S5_WAIT_MAX:-240}"
+while :; do
+  if [ $(( $(date +%s) - T_NEG )) -ge 122 ] && released_state; then s5_pre=released; break; fi
+  if [ $(( $(date +%s) - t5 )) -ge "$S5_WAIT_MAX" ]; then s5_pre=timeout; break; fi
+  sleep 1
+done
+info "s5_precondition=$s5_pre s5_wait_s=$(( $(date +%s) - t5 )) rules_before_s5=$(sudo iptables -S INPUT | grep -c SENTINELOPS-CONTAIN)"
 info "s5_http_before=$(http_from_lab)"; mark S5-lab-ip-request
 t0=$(date +%s)
 for i in $(seq 1 30); do sleep 2; sudo iptables -S INPUT | grep -q SENTINELOPS-CONTAIN && break; done
@@ -75,7 +90,9 @@ dig +time=2 +tries=1 @127.0.0.1 "$LABDOM" >/dev/null || true; mark S6-lab-domain
 
 # ---- S7 payload (LAB hash) and ransomware-like mass file activity (GENUINE file writes in a lab path)
 sudo install -d -m 0750 "$DIR"
-sudo install -m 0640 "$SAMPLE" "$DIR/payload.txt"; mark S7-payload-hash
+# atomic placement (post-P5 review, INC-2026-0004): realtime FIM hashed payload.txt while "install" was still writing it
+# (size 0, empty-file SHA256), so the lab hash never matched. Stage outside the monitored tree, then rename in place.
+sudo install -m 0640 "$SAMPLE" "/var/tmp/$ACC-payload.txt"; sudo mv "/var/tmp/$ACC-payload.txt" "$DIR/payload.txt"; mark S7-payload-hash
 for i in $(seq 1 12); do echo "document $i" | sudo tee "$DIR/doc-$i.txt" >/dev/null; done; mark S7-mass-create
 sleep 6
 for i in $(seq 1 12); do echo "ENCRYPTED-SIMULATION $i" | sudo tee "$DIR/doc-$i.txt" >/dev/null; done; mark S7-mass-modify

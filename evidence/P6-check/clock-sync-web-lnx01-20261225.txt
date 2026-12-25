@@ -1,0 +1,16 @@
+# WEB-LNX01 clock synchronisation status, read-only snapshot taken after the exercises (not during them)
+# command: date -u; timedatectl timesync-status   (WEB-LNX01 uses systemd-timesyncd with SOC-WAZUH 10.10.10.10 as server)
+2026-12-25T11:26:34.446Z
+       Server: 10.10.10.10 (10.10.10.10)
+Poll interval: 34min 8s (min: 32s; max 34min 8s)
+         Leap: normal
+      Version: 4
+      Stratum: 3
+    Reference: 8D90F6E0
+    Precision: 1us (-26)
+Root distance: 31.180ms (max: 5s)
+       Offset: -340us
+        Delay: 291us
+       Jitter: 1.253ms
+ Packet count: 22
+    Frequency: +12.640ppm

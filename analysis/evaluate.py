@@ -219,8 +219,8 @@ def latencies() -> Dict[str, Any]:
     ax.invert_yaxis()
     ax.set_xlim(-0.15, 2.75)
     ax.axvline(0, color=C["grey"], lw=0.8)
-    ax.set_xlabel("Latence action → alerte indexée (s)")
-    ax.set_title("Latence de détection par scénario — exercice INC-2026-0001 (P4)")
+    ax.set_xlabel("Délai marque de l'action → émission de l'alerte par le manager (s)")
+    ax.set_title("Délai de détection côté manager par scénario — exercice INC-2026-0001 (P4)")
     ax.legend(frameon=False, fontsize=8, loc="lower right")
     savefig(fig, "fig1_detection_latency")
     return out

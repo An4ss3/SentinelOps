@@ -1,0 +1,32 @@
+INFO incident=INC-2026-0004
+MARK 1798193620004 BASELINE-END
+INFO demo_mode=off rules_before=0
+INFO negctrl_http=200
+MARK 1798193620073 NEGCTRL-trigger
+INFO negctrl_rules_after=0
+MARK 1798193634098 MODE-ON
+MARK 1798193639114 S1-bruteforce-success
+MARK 1798193643188 S2-account-created
+MARK 1798193645218 S2-account-used
+MARK 1798193645234 S3-group-change
+MARK 1798193647282 S3-sudo
+MARK 1798193655963 S4-sudo-after-failures
+INFO s5_precondition=released s5_wait_s=101 rules_before_s5=0
+INFO s5_http_before=200
+MARK 1798193756654 S5-lab-ip-request
+INFO block_latency_s=2
+INFO rule_installed=1 http_during_block=000
+MARK 1798193763691 S5-blocked-check
+INFO rules_after_duplicate_attempt=1
+MARK 1798193763796 S6-lab-domain
+MARK 1798193763826 S7-payload-hash
+MARK 1798193763943 S7-mass-create
+MARK 1798193770039 S7-mass-modify
+MARK 1798193878437 S8-release-observed
+INFO released=1 release_wait_s=108 http_after_release=200
+INFO forensics_hold=done forensics_wait_s=0
+MARK 1798193878486 S8b-forensics-done
+MARK 1798193883570 S9-recovery
+INFO recovery rules=0 account_present=no dir_present=no alias_present=0
+incident exercise activity done
+INFO admin_ssh_fresh_connection_during_block=yes connect_ms=213

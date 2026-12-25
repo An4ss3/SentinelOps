@@ -1,0 +1,3 @@
+# login records (wtmp); replayed SSH lines create no wtmp session
+# collected 2026-12-25T10:23:40Z on web-lnx01
+$ bash -c last -aiF | grep -E '^(inc0005|sentinel) ' | head -20

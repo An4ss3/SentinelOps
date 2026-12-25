@@ -1,0 +1,13 @@
+block_rules=0
+demo_mode=OFF
+exercise_running=no
+http_local=200
+lab_alias=0
+leftover_accounts=0
+leftover_dirs=0
+mem_available_mb=1071
+svc_auditd=active
+svc_dnsmasq=active
+svc_nginx=active
+svc_wazuh-agent=active
+time_sync=yes
