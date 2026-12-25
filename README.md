@@ -15,7 +15,7 @@ A reproducible mini Security Operations Center built on Wazuh. It collects and n
 
 ## Overview
 
-SentinelOps is an individual academic project in incident management (engineering cycle, SOC track). It implements four parts in an isolated lab:
+SentinelOps is an academic project in incident management (engineering cycle, SOC track). It implements four parts in an isolated lab:
 
 1. **Log management:**
    - Linux endpoint: authentication, sudo, auditd process and network activity, nginx, DNS and file integrity, collected with a low-noise policy;
