@@ -204,7 +204,7 @@ Audit results and residual risks: [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT
 ## Repository structure
 
 ```
-analysis/       evaluation script (metrics + figures)       dashboards/   exported saved objects (NDJSON)
+analysis/       evaluation script (metrics + figures)       dashboards/   export saved objects (NDJSON)
 cti/            CTI pipeline, config template, lab IoCs,     docs/         architecture, detections, CTI, dashboards,
                 integration, systemd units, unit tests                     containment, exercise, playbooks, audit, evaluation
 infra/          host, soc-wazuh, web-lnx01, win-srv01,       evidence/     sanitized raw outputs per phase + metrics/
