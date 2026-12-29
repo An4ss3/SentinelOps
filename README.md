@@ -213,5 +213,4 @@ infra/          host, soc-wazuh, web-lnx01, win-srv01,       evidence/     sanit
 ```
 
 ## Author
-
-Anasse Harki, ENSA Fès. Academic engineering project, 2026.
+ Academic engineering project, 2026.
